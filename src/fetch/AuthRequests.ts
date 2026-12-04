@@ -1,4 +1,16 @@
 import { SERVER_CFG } from "../AppConfig";
+import type { Perfil } from "../utils/sessao";
+
+interface UsuarioLogin {
+    id_usuario: number;
+    nome: string;
+    email: string;
+    role: Perfil;
+    id_medico: number | null;
+    id_paciente: number | null;
+}
+
+const CHAVES_SESSAO = ['token', 'nome', 'idUsuario', 'email', 'role', 'idMedico', 'idPaciente', 'isAuth'];
 
 /**
  * Classe para lidar com autenticação
@@ -7,118 +19,84 @@ class AuthRequests {
 
     private serverUrl: string;
     private endpointLogin: string;
-    
-    /**
-     * Construtor das rotas e do endereço do servidor
-     */
+
     constructor() {
-        // endereço do servidor
         this.serverUrl = SERVER_CFG.SERVER_URL;
-        // rota do servidor
         this.endpointLogin = SERVER_CFG.ENDPOINT_LOGIN;
     }
 
     /**
-     * Realiza a autenticação no servidor
-     * @param {*} login - email e senha
-     * @returns **true** caso sucesso, **false** caso erro
+     * Realiza a autenticação no servidor.
+     * @returns **true** em caso de sucesso; lança um Error com a mensagem da API em caso de falha
      */
-    async login(login: { email: string, senha: string}) {       
+    async login(login: { email: string, senha: string }): Promise<boolean> {
+        let response: Response;
         try {
-            // faz a requisição POST ao servidor...
-            const response = await fetch(`${this.serverUrl}${this.endpointLogin}`, {
+            response = await fetch(`${this.serverUrl}${this.endpointLogin}`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                // passando as informações de login no corpo da requisição
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(login)
             });
-            
-            // Verifica alguma falha na comunicação
-            if (!response.ok) {
-                console.log('Erro na autenticação');
-                throw new Error('Falha no login');
-            }
-            // caso a requisição seja bem sucedida, armazena a resposta em uma constante
-            const data = await response.json();
-            console.log( data );
-
-            // verifica se o atributo auth da resposta tem o valor TRUE, se tiver é porque a autenticação teve sucesso
-            if (data.auth) {
-                // persistem o token, o nome e o id do professor no localstorage
-                this.persistToken(data.token, data.usuario, data.auth);
-            }
-
-            // retorna a resposta da requisição a quem chamou a função
-            return true;
-        } catch (error) {
-            // lança um erro em caso de falha
-            console.error('Erro: ', error);
-            throw error;
+        } catch {
+            throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
         }
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data?.auth) {
+            throw new Error(data?.message || data?.mensagem || 'Usuário e/ou senha incorretos.');
+        }
+
+        this.persistToken(data.token, data.usuario);
+        return true;
     }
 
     /**
-     * Persiste o token no localStorage
-     * @param {*} token - token recebido do servidor
-     * @param {*} usuario - objeto com informações do usuário vindos do servidor
-     * @param {*} isAuth - estado da autenticação do usuário
+     * Guarda o token e os dados do usuário no localStorage
      */
-    persistToken(token: string, usuario: {id_usuario: number, nome: string, email: string, role: string}, isAuth: boolean) {
+    persistToken(token: string, usuario: UsuarioLogin) {
         localStorage.setItem('token', token);
         localStorage.setItem('nome', usuario.nome);
         localStorage.setItem('idUsuario', usuario.id_usuario.toString());
         localStorage.setItem('email', usuario.email);
         localStorage.setItem('role', usuario.role);
-        localStorage.setItem('isAuth', isAuth.toString());
+        localStorage.setItem('idMedico', usuario.id_medico?.toString() ?? '');
+        localStorage.setItem('idPaciente', usuario.id_paciente?.toString() ?? '');
+        localStorage.setItem('isAuth', 'true');
     }
 
     /**
-     * Remove as informações do localStorage
+     * Remove as informações do localStorage e volta para o login
      */
-    removeToken() {
-        const keys = [
-            'token',
-            'nome',
-            'idUsuario',
-            'email',
-            'role',
-            'isAuth'
-        ];
-
-        keys.map(key => localStorage.removeItem(key));
-        window.location.href = `/login`;
+    removeToken(motivo?: 'expirado') {
+        CHAVES_SESSAO.forEach(key => localStorage.removeItem(key));
+        window.location.href = motivo ? `/login?sessao=${motivo}` : `/login`;
     }
 
     /**
-     * Verifica a validade do token
-     * @returns **true** caso token válido, **false** caso token inválido
+     * Verifica se existe um token e se ele ainda não expirou
+     * (não remove nada: só responde true/false)
      */
-    checkTokenExpiry() {
-        // recupera o valor do token no localstorage
+    tokenValido(): boolean {
         const token = localStorage.getItem('token');
-        
-        // verifica se o valor é diferente de vazio
-        if (token) {
-            // recupera a data de expiração do token
-            const payload = JSON.parse(atob(token.split('.')[1]));
-            // recuepra a hora de expiração do token
-            const expiry = payload.exp;
-            // pega a data e hora atual
-            const now = Math.floor(Date.now() / 1000);
+        if (!token) return false;
 
-            // verifica se o token está expirado
-            if (expiry < now) {
-                // invoca a função para remover o token do localstorage
-                this.removeToken();
-                // retorna false
-                return false;
-            }
-            // caso o token não esteja expirado, retorna true
-            return true;
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            return payload.exp > Math.floor(Date.now() / 1000);
+        } catch {
+            return false;
         }
-        // caso o token esteja vazio, retorna false
+    }
+
+    /**
+     * Verifica a validade do token; se estiver expirado, encerra a sessão
+     * @returns **true** caso token válido, **false** caso inválido
+     */
+    checkTokenExpiry(): boolean {
+        if (!localStorage.getItem('token')) return false;
+        if (this.tokenValido()) return true;
+        this.removeToken('expirado');
         return false;
     }
 }

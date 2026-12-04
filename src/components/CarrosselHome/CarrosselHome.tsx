@@ -7,6 +7,10 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import "./CarrosselHome.css";
+import { usuarioLogado } from "../../utils/sessao";
+
+// Páginas que só o administrador acessa: para os outros perfis o botão leva às consultas
+const ROTAS_SO_ADMIN = ["/lista/paciente", "/lista/medico"];
 
 const slidesData = [
     { bg: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1920", badge: "Triagem Inteligente", titulo: "Triagem Prévia por IA", texto: "Análise automatizada de sintomas antes da consulta para classificar urgências e agilizar o fluxo de atendimento da clínica.", btn: "Saber Mais", route: "/lista/consulta" },
@@ -19,6 +23,8 @@ const slidesData = [
 
 export default function CarrosselHome(): JSX.Element {
     const navigate = useNavigate();
+    const ehAdmin = usuarioLogado()?.role === "ADMIN";
+    const destino = (rota: string) => (!ehAdmin && ROTAS_SO_ADMIN.includes(rota) ? "/lista/consulta" : rota);
 
     return (
         <div className="carrossel-wrapper-fullscreen">
@@ -41,7 +47,7 @@ export default function CarrosselHome(): JSX.Element {
                                     <span className="hero-badge">{slide.badge}</span>
                                     <h1 className="hero-title">{slide.titulo}</h1>
                                     <p className="hero-desc">{slide.texto}</p>
-                                    <button className="btn-hero-primary" type="button" onClick={() => navigate(slide.route)}>{slide.btn}</button>
+                                    <button className="btn-hero-primary" type="button" onClick={() => navigate(destino(slide.route))}>{slide.btn}</button>
                                 </div>
                             </div>
                         </div>

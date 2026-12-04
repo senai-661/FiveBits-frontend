@@ -1,0 +1,50 @@
+.pagina-mensagem {
+    flex: 1;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.pagina-mensagem-card {
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    background: var(--surface-raised);
+    border-radius: var(--radius-md);
+    padding: 2.5rem 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.pagina-mensagem-icone {
+    font-size: 2.5rem;
+    color: var(--hunter-green);
+    margin-bottom: 1rem;
+}
+
+.pagina-mensagem-card h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.75rem;
+}
+
+.pagina-mensagem-card p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.pagina-mensagem-link {
+    display: inline-block;
+    padding: 0.7rem 1.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--hunter-green);
+    color: var(--text-inverse);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.pagina-mensagem-link:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}

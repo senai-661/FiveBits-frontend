@@ -1,12 +1,13 @@
-import { type JSX } from "react";
-import { useState, useEffect } from "react";
+import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { MedicoDTO } from "../../../dto/MedicoDTO";
 import MedicoRequests from "../../../fetch/MedicoRequest";
+import { mensagemDoErro } from "../../../fetch/apiFetch";
 import Navegacao from "../../../components/Navegacao/Navegacao";
 import Rodape from "../../../components/Rodape/Rodape";
-import { useNavigate, useLocation } from "react-router-dom";
 import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
+import Utilitario from "../../../utils/Utilitario";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -17,60 +18,58 @@ interface AlertaState {
 }
 
 function ListagemMedicos(): JSX.Element {
-    const [medicos, setMedicos] = useState<MedicoDTO[]>([]);
-    const [erro, setErro] = useState<boolean>(false);
     const navigate = useNavigate();
     const location = useLocation();
 
-    const initialAlerta = (location.state as { alerta?: AlertaState })?.alerta || null;
-    const [alerta, setAlerta] = useState<AlertaState | null>(initialAlerta);
+    const [medicos, setMedicos] = useState<MedicoDTO[]>([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState<string | null>(null);
+    const [busca, setBusca] = useState('');
+    const [alerta, setAlerta] = useState<AlertaState | null>(
+        (location.state as { alerta?: AlertaState })?.alerta || null
+    );
     const [medicoParaExcluir, setMedicoParaExcluir] = useState<{ id: number; nome: string } | null>(null);
 
-    const buscarMedicos = async () => {
-        setErro(false);
+    const buscarMedicos = useCallback(async () => {
+        setErro(null);
+        setCarregando(true);
         try {
-            const listaDeMedicos = await MedicoRequests.obterListaDeMedicos();
-            if (listaDeMedicos) {
-                setMedicos(listaDeMedicos);
-            } else {
-                setMedicos([]);
-            }
+            setMedicos(await MedicoRequests.obterListaDeMedicos());
         } catch (error) {
-            console.error(`Erro ao buscar médicos. ${error}`);
-            setErro(true);
+            setErro(mensagemDoErro(error));
+        } finally {
+            setCarregando(false);
         }
-    }
+    }, []);
 
-    const solicitarExclusao = (id: number, nome: string) => {
-        setMedicoParaExcluir({ id, nome });
-    };
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- busca inicial dos dados da API
+        buscarMedicos();
+    }, [buscarMedicos]);
 
     const deletarMedico = async () => {
         if (!medicoParaExcluir) return;
-
-        const resposta = await MedicoRequests.deletarMedico(medicoParaExcluir.id);
+        const { id } = medicoParaExcluir;
         setMedicoParaExcluir(null);
-        if (resposta) {
+
+        try {
+            await MedicoRequests.deletarMedico(id);
             setAlerta({
                 variant: 'success',
                 title: 'Médico Removido',
-                message: 'O cadastro do médico foi removido com sucesso.',
+                message: 'O cadastro foi desativado e as consultas futuras foram canceladas.',
                 type: 'toast',
             });
             buscarMedicos();
-        } else {
-            setAlerta({
-                variant: 'danger',
-                title: 'Erro de Remoção',
-                message: 'Não foi possível deletar o médico.',
-                type: 'toast',
-            });
+        } catch (error) {
+            setAlerta({ variant: 'danger', title: 'Erro de Remoção', message: mensagemDoErro(error), type: 'toast' });
         }
     };
 
-    useEffect(() => {
-        buscarMedicos();
-    }, []);
+    // Busca por nome, especialidade ou CRM
+    const medicosFiltrados = useMemo(() => medicos.filter(medico =>
+        Utilitario.corresponde(busca, medico.nome, medico.especialidade, medico.crm)
+    ), [medicos, busca]);
 
     return (
         <div className="medflow-list-wrapper">
@@ -78,8 +77,9 @@ function ListagemMedicos(): JSX.Element {
 
             {medicoParaExcluir && (
                 <ConfirmacaoCard
-                    titulo="Excluir médico?"
-                    mensagem={`O cadastro de ${medicoParaExcluir.nome} será removido permanentemente.`}
+                    titulo="Remover médico?"
+                    mensagem={`O cadastro de ${medicoParaExcluir.nome} será desativado, o login será bloqueado e as consultas futuras serão canceladas.`}
+                    rotuloConfirmar="Remover"
                     onCancelar={() => setMedicoParaExcluir(null)}
                     onConfirmar={deletarMedico}
                 />
@@ -96,15 +96,32 @@ function ListagemMedicos(): JSX.Element {
             )}
 
             <main className="main-content">
-                {/* Cabeçalho */}
                 <div className="page-header">
-                    <h1>Médicos</h1>
-                    <a href="/cadastro/medico" className="btn-novo">
+                    <h1>Corpo Clínico</h1>
+                    <Link to="/cadastro/medico" className="btn-novo">
                         + Novo Médico
-                    </a>
+                    </Link>
                 </div>
 
-                {/* Tabela de Médicos */}
+                <div className="toolbar-busca" role="search">
+                    <div className="campo-busca">
+                        <label htmlFor="busca-medico">Buscar médico</label>
+                        <input
+                            id="busca-medico"
+                            type="search"
+                            placeholder="Nome, especialidade ou CRM"
+                            value={busca}
+                            onChange={(e) => setBusca(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                {!carregando && !erro && (
+                    <p className="contador-resultados" aria-live="polite">
+                        {medicosFiltrados.length} de {medicos.length} médico(s)
+                    </p>
+                )}
+
                 <div className="table-container">
                     <table className="medflow-table">
                         <thead>
@@ -116,41 +133,46 @@ function ListagemMedicos(): JSX.Element {
                             </tr>
                         </thead>
                         <tbody>
-                            {erro ? (
+                            {carregando ? (
+                                <tr>
+                                    <td colSpan={4} className="loading-state" role="status">Carregando médicos...</td>
+                                </tr>
+                            ) : erro ? (
                                 <tr>
                                     <td colSpan={4}>
                                         <div className="error-state">
                                             <div className="error-icon">⚠️</div>
-                                            <div className="error-title">Serviço Indisponível</div>
-                                            <div className="error-message">
-                                                Não foi possível conectar ao servidor. Verifique sua conexão ou tente novamente mais tarde.
-                                            </div>
+                                            <div className="error-title">Não foi possível carregar os médicos</div>
+                                            <div className="error-message">{erro}</div>
                                             <button className="btn-retry" onClick={buscarMedicos}>Tentar Novamente</button>
                                         </div>
                                     </td>
                                 </tr>
-                            ) : medicos && medicos.length > 0 ? (
-                                medicos.map((medico) => (
+                            ) : medicosFiltrados.length > 0 ? (
+                                medicosFiltrados.map((medico) => (
                                     <tr key={medico.idMedico}>
                                         <td>
                                             <div className="item-box">
-                                                <div className="avatar-icon">
+                                                <div className="avatar-icon" aria-hidden="true">
                                                     {medico.nome.charAt(0).toUpperCase()}
                                                 </div>
-                                                <span className="text-bold">{medico.nome}</span>
+                                                <div>
+                                                    <span className="text-bold">{medico.nome}</span>
+                                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>CRM {Utilitario.formatarCrm(medico.crm)}</div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td>{medico.especialidade}</td>
                                         <td>
                                             <span className="money-tag">
-                                                R$ {medico.valorConsulta}
+                                                {Utilitario.formatarParaReal(medico.valorConsulta)}
                                             </span>
                                         </td>
                                         <td>
                                             <div className="btn-group">
                                                 <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/medico/${medico.idMedico}`)}>Detalhes</button>
                                                 <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/medico/${medico.idMedico}`)}>Atualizar</button>
-                                                <button className="btn-minimal danger" onClick={() => solicitarExclusao(medico.idMedico, medico.nome)}>Deletar</button>
+                                                <button className="btn-minimal danger" onClick={() => setMedicoParaExcluir({ id: medico.idMedico, nome: medico.nome })}>Remover</button>
                                             </div>
                                         </td>
                                     </tr>
@@ -158,7 +180,7 @@ function ListagemMedicos(): JSX.Element {
                             ) : (
                                 <tr>
                                     <td colSpan={4} className="empty-state">
-                                        Nenhum médico encontrado.
+                                        {medicos.length === 0 ? 'Nenhum médico cadastrado.' : 'Nenhum médico encontrado para a busca.'}
                                     </td>
                                 </tr>
                             )}

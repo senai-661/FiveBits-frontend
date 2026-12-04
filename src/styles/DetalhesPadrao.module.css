@@ -255,6 +255,14 @@
   color: var(--text);
 }
 
+/* Campo bloqueado (ex.: médico e data de uma consulta confirmada) */
+.fieldInput:disabled {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

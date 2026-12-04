@@ -3,6 +3,7 @@ import { Card } from 'primereact/card';
 import { Divider } from 'primereact/divider';
 import { useNavigate } from 'react-router-dom';
 import PacienteRequest from '../../../fetch/PacienteRequest';
+import { mensagemDoErro } from '../../../fetch/apiFetch';
 import type { PacienteDTO } from '../../../dto/PacienteDTO';
 import Utilitario from '../../../utils/Utilitario';
 import { AlertCard, type AlertVariant } from '../../AlertCard';
@@ -66,8 +67,8 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                     telefone: paciente.telefone ? Utilitario.formatarTelefone(paciente.telefone) : '',
                     dataNascimento: formatarDataParaInput(paciente.dataNascimento),
                 });
-            } catch {
-                setErro('Não foi possível carregar os dados do paciente.');
+            } catch (error) {
+                setErro(mensagemDoErro(error));
             } finally {
                 setCarregando(false);
             }
@@ -123,15 +124,13 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
         }
 
         setSalvando(true);
-        const resposta = await PacienteRequest.atualizarPaciente(idPaciente, {
-            nome: formData.nome.trim(),
-            cpf,
-            telefone: formData.telefone?.replace(/\D/g, '') || undefined,
-            dataNascimento,
-        });
-        setSalvando(false);
-
-        if (resposta.sucesso) {
+        try {
+            await PacienteRequest.atualizarPaciente(idPaciente, {
+                nome: formData.nome.trim(),
+                cpf,
+                telefone: formData.telefone?.replace(/\D/g, '') || undefined,
+                dataNascimento,
+            });
             navigate(`/detalhes/paciente/${idPaciente}`, {
                 state: {
                     alerta: {
@@ -142,12 +141,14 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                     }
                 }
             });
-        } else {
+        } catch (error) {
             setAlerta({
                 variant: 'danger',
                 title: 'Falha na Atualização',
-                message: resposta.mensagem || 'Ocorreu um erro ao atualizar o paciente.',
+                message: mensagemDoErro(error),
             });
+        } finally {
+            setSalvando(false);
         }
     };
 
