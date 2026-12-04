@@ -209,6 +209,28 @@ class Utilitario {
         return null;
     }
 
+    /** CRM no formato número/UF: de 4 a 6 dígitos + 2 letras (ex.: 123456/SP). */
+    validarCrm(crm: string): string | null {
+        return /^\d{4,6}\/[A-Z]{2}$/.test(this.formatarCrm(crm))
+            ? null
+            : 'CRM inválido. Use o formato número/UF, ex.: 123456/SP.';
+    }
+
+    /** Especialidade: de 3 a 100 caracteres. */
+    validarEspecialidade(especialidade: string): string | null {
+        const valor = especialidade.trim();
+        if (valor.length < 3) return 'A especialidade deve ter pelo menos 3 caracteres.';
+        if (valor.length > 100) return 'A especialidade deve ter no máximo 100 caracteres.';
+        return null;
+    }
+
+    /** Valor da consulta: maior que zero e no máximo R$ 9.999,99 (DECIMAL(6,2) no banco). */
+    validarValorConsulta(valor: number): string | null {
+        if (!Number.isFinite(valor) || valor <= 0) return 'O valor da consulta deve ser maior que zero.';
+        if (valor > 9999.99) return 'O valor da consulta deve ser no máximo R$ 9.999,99.';
+        return null;
+    }
+
     // Valida um e-mail através de uma expressão regular
     validarEmail(email: string) {
         const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

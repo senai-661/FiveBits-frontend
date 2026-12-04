@@ -36,7 +36,7 @@ interface FormState {
     triagemSintomas: string;
 }
 
-const TAMANHO_MAX_TRIAGEM = 100;
+const TAMANHO_MAX_TRIAGEM = 500;
 
 const FORM_INICIAL: FormState = {
     idPaciente: 0,

@@ -103,23 +103,15 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
         }
 
         const cpf = formData.cpf.replace(/\D/g, '');
-
-        if (cpf.length !== 11) {
-            setAlerta({
-                variant: 'warning',
-                title: 'CPF Incompleto',
-                message: 'O CPF deve conter exatamente 11 dígitos numéricos.',
-            });
-            return;
-        }
-
         const dataNascimento = String(formData.dataNascimento).trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
-            setAlerta({
-                variant: 'warning',
-                title: 'Data Inválida',
-                message: 'Informe uma data de nascimento válida.',
-            });
+
+        // Mesmas regras do cadastro (e do back-end e do banco)
+        const erro = Utilitario.validarNome(formData.nome)
+            ?? (Utilitario.validarCpf(cpf) ? null : 'CPF inválido. Confira os números digitados.')
+            ?? Utilitario.validarDataNascimento(dataNascimento)
+            ?? Utilitario.validarTelefone(formData.telefone);
+        if (erro) {
+            setAlerta({ variant: 'warning', title: 'Confira os dados', message: erro });
             return;
         }
 
