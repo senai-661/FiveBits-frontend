@@ -1,9 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- cor da barra do navegador no celular (mesma do cabeçalho) -->
+    <meta name="theme-color" content="#022b3a" />
+    <meta name="description" content="MedFlow: agendamento de consultas médicas." />
+
+    <!-- App instalável (PWA): nome, ícones e cores ficam no manifest -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="MedFlow" />
+
+    <!-- Fontes: o preconnect abre a conexão com o Google Fonts enquanto o
+         HTML ainda está sendo lido. Antes elas vinham por @import dentro do
+         CSS, e o navegador só descobria o arquivo depois de baixar o CSS. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Manrope:wght@400;500;600;700;800&display=swap" />
+
     <title>MedFlow</title>
   </head>
   <body>

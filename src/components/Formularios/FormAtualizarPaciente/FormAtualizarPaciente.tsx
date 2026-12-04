@@ -206,11 +206,12 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
 
                                     <div className={styles.sectionText}>
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Nome Completo</span>
+                                            <label className={styles.fieldLabel} htmlFor="nome">Nome Completo</label>
                                             <input
                                                 type="text"
                                                 name="nome"
                                                 id="nome"
+                                                autoComplete="name"
                                                 required
                                                 minLength={3}
                                                 value={formData.nome}
@@ -221,11 +222,12 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>CPF</span>
+                                            <label className={styles.fieldLabel} htmlFor="cpf">CPF</label>
                                             <input
                                                 type="text"
                                                 name="cpf"
                                                 id="cpf"
+                                                inputMode="numeric"
                                                 required
                                                 maxLength={14}
                                                 value={formData.cpf}
@@ -236,7 +238,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Data de Nascimento</span>
+                                            <label className={styles.fieldLabel} htmlFor="dataNascimento">Data de Nascimento</label>
                                             <input
                                                 type="date"
                                                 name="dataNascimento"
@@ -249,11 +251,12 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Telefone</span>
+                                            <label className={styles.fieldLabel} htmlFor="telefone">Telefone</label>
                                             <input
                                                 type="tel"
                                                 name="telefone"
                                                 id="telefone"
+                                                autoComplete="tel"
                                                 value={formData.telefone}
                                                 onChange={handleChange}
                                                 placeholder="(xx) x xxxx-xxxx"

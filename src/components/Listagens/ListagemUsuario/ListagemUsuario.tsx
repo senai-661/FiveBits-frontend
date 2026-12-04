@@ -12,6 +12,8 @@ import RedefinirSenhaCard from "../../RedefinirSenhaCard/RedefinirSenhaCard";
 import Utilitario from "../../../utils/Utilitario";
 import { nomeDoPerfil, usuarioLogado, type Perfil } from "../../../utils/sessao";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -82,6 +84,9 @@ function ListagemUsuarios(): JSX.Element {
         && (!filtroPerfil || usuario.role === filtroPerfil)
         && (filtroSituacao === 'todos' || usuario.situacao === (filtroSituacao === 'ativos'))
     ), [usuarios, busca, filtroPerfil, filtroSituacao]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(usuariosFiltrados, `${busca}|${filtroPerfil}|${filtroSituacao}`);
 
     return (
         <div className="medflow-list-wrapper">
@@ -189,32 +194,32 @@ function ListagemUsuarios(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : usuariosFiltrados.length > 0 ? (
-                                usuariosFiltrados.map((usuario) => {
+                                paginacao.itensDaPagina.map((usuario) => {
                                     const ehVoce = usuario.idUsuario === idUsuarioLogado;
                                     return (
                                         <tr key={usuario.idUsuario}>
-                                            <td>
+                                            <td className="cel-titulo">
                                                 <div className="item-box">
                                                     <div className="avatar-icon" aria-hidden="true">
                                                         {usuario.nome.charAt(0).toUpperCase()}
                                                     </div>
                                                     <div>
                                                         <span className="text-bold">{usuario.nome}{ehVoce && ' (você)'}</span>
-                                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{usuario.email}</div>
+                                                        <div className="texto-secundario">{usuario.email}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td data-label="Perfil">
                                                 <Tag className="status-tag" value={nomeDoPerfil(usuario.role)} severity={COR_DO_PERFIL[usuario.role]} />
                                             </td>
-                                            <td>
+                                            <td data-label="Situação">
                                                 <Tag
                                                     className="status-tag"
                                                     value={usuario.situacao ? 'Ativo' : 'Inativo'}
                                                     severity={usuario.situacao ? 'success' : 'danger'}
                                                 />
                                             </td>
-                                            <td>
+                                            <td className="cel-acoes">
                                                 <div className="btn-group">
                                                     <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/usuario/${usuario.idUsuario}`)}>Editar</button>
                                                     <button className="btn-minimal primary" onClick={() => setUsuarioParaSenha(usuario)}>Redefinir senha</button>
@@ -241,6 +246,8 @@ function ListagemUsuarios(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />

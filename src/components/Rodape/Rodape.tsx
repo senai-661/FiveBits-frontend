@@ -7,12 +7,12 @@ function Rodape(): JSX.Element {
             <div className="footer-container">
                 <div className="brand-brief">
                     <span className="logo-compact">Med<strong>Flow</strong></span>
-                    <span className="divider">|</span>
+                    <span className="rodape-divider">|</span>
                     <p className="slogan-minimal">Gestão inteligente para clínicas multidisciplinares.</p>
                 </div>
 
                 <div className="dev-credits">
-                    <span className="label">Dev by:</span>
+                    <span className="rodape-label">Dev by:</span>
                     <div className="dev-names">
                         <span>Enzo</span> • <span>Gabriel</span> • <span>Ismael</span> • <span>Jadson</span> • <span>Lívia</span>
                     </div>

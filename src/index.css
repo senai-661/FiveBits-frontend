@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   /* Core Palette (The Mix) */
   --jet-black: #022b3a;
@@ -132,9 +130,22 @@ h6 {
 /* Layout Utilities */
 .page-shell {
   min-height: 100vh;
+  /* dvh = altura visível de verdade no celular (desconta a barra do navegador) */
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
+}
+
+/* Enquanto o código de uma página é baixado (React.lazy no App.tsx) */
+.carregando-pagina {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 .page-main {
@@ -236,9 +247,77 @@ textarea:focus-visible {
   border-color: var(--lavender);
 }
 
-@media (max-width: 700px) {
+/* ==========================================================================
+   Breakpoints do projeto (CSS não aceita variável dentro de @media,
+   então eles ficam documentados aqui e são usados sempre com estes valores):
+     max-width: 479px   celular pequeno (360px, 375px...)
+     max-width: 767px   celular
+     768px a 1023px     tablet
+     min-width: 1024px  desktop  (1280px = desktop largo)
+   ========================================================================== */
+@media (max-width: 767px) {
   :root {
     --container: min(100% - 2rem, 1120px);
+  }
+
+  /* iOS dá zoom automático ao focar campos com fonte menor que 16px.
+     Os :not() só servem para aumentar a especificidade (tag + atributo
+     vence uma classe sozinha, como .fieldInput). */
+  input:not([type='checkbox']):not([type='radio']),
+  select:not([multiple]),
+  textarea:not([hidden]) {
+    font-size: 1rem;
+  }
+
+  /* área de toque mínima de 44px nos botões principais */
+  .button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 479px) {
+  :root {
+    --container: min(100% - 1.5rem, 1120px);
+  }
+}
+
+/* ==========================================================================
+   Telas de toque (hover: none = celular/tablet, sem mouse).
+   No toque o :hover "gruda" no elemento depois que o dedo sai, então o
+   "pulinho" (translateY/scale) dos botões e cards ficava preso.
+   Aqui o movimento do hover é desligado e o toque ganha um retorno no
+   :active (botão "afunda" enquanto o dedo está em cima).
+   Cada componente repete esta regra no próprio CSS: o index.css carrega
+   ANTES deles e, com a mesma especificidade, quem vem depois ganha.
+   ========================================================================== */
+@media (hover: none) {
+  .button:hover,
+  .alert-card-btn-action:hover {
+    transform: none;
+  }
+
+  .button:active,
+  .alert-card-btn-action:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   "Reduzir movimento" (configuração de acessibilidade do celular/sistema):
+   quem tem enjoo ou distração com animações vê tudo sem movimento.
+   O autoplay do carrossel também para (ver CarrosselHome.tsx).
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -433,6 +512,38 @@ textarea:focus-visible {
 .alert-card--toast {
   box-shadow: var(--shadow-md);
   animation: alertSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* No celular o toast ocupa a largura toda (com margem) e os botões
+   de fechar/ação ganham área de toque de 44px */
+@media (max-width: 767px) {
+  .alert-toast-container[class*='--top'],
+  .alert-toast-container[class*='--bottom'] {
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .alert-toast-container[class*='--top'] {
+    top: calc(4.5rem + env(safe-area-inset-top));
+  }
+
+  .alert-toast-container[class*='--bottom'] {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .alert-card-btn-close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: -0.6rem -0.75rem -0.6rem 0;
+  }
+
+  .alert-card-btn-action {
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+  }
 }
 
 @keyframes alertSlideIn {

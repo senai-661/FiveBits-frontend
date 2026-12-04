@@ -58,7 +58,7 @@
 }
 
 .confirmacao-btn {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.65rem 0.9rem;
     border-radius: 0.55rem;
     font-size: 0.82rem;
@@ -118,7 +118,7 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479px) {
     .confirmacao-card {
         padding: 1.25rem;
     }
@@ -130,4 +130,15 @@
     .confirmacao-btn {
         flex: 1;
     }
+}
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .confirmacao-btn:hover {
+    transform: none;
+  }
+
+  .confirmacao-btn:active {
+    transform: scale(0.97);
+  }
 }

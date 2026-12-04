@@ -146,9 +146,93 @@
 
 
 
-@media (max-width: 700px) {
+/* ==========================================================================
+   Menu hambúrguer (o Menubar do PrimeReact troca para ele abaixo de 960px).
+   O tema padrão abre uma lista BRANCA, mas os links aqui são brancos:
+   o menu ficava invisível. Agora ele abre escuro, na largura toda da tela.
+   ========================================================================== */
+.header-glass .p-menubar .p-menubar-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  color: var(--white);
+  transition: background-color 0.2s ease;
+}
+
+.header-glass .p-menubar .p-menubar-button .p-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.header-glass .p-menubar .p-menubar-button:hover,
+.header-glass .p-menubar .p-menubar-button:focus-visible {
+  background: rgba(236, 243, 158, 0.14);
+  color: var(--white);
+}
+
+.header-glass .p-menubar .p-menubar-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (max-width: 960px) {
   .header-glass {
+    /* o painel do menu usa este valor para "sair" do padding e ocupar a tela toda */
+    --header-pad: 1.5rem;
+  }
+
+  .header-glass .p-menubar.p-menubar-mobile-active .p-menubar-root-list {
+    top: calc(100% + 0.65rem);
+    left: calc(-1 * var(--header-pad));
+    width: calc(100% + 2 * var(--header-pad));
+    max-height: calc(100dvh - 4rem);
+    padding: 0.5rem var(--header-pad) 1rem;
+    overflow-y: auto;
+    border: 0;
+    border-top: 1px solid rgba(191, 219, 247, 0.15);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: var(--text);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .header-glass .p-menubar .p-menubar-root-list > .p-menuitem > .p-menuitem-content {
+    border-radius: 0.75rem;
+  }
+
+  .header-glass .p-menubar .p-menubar-root-list .p-menuitem-link {
+    min-height: 3rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .header-glass .p-menubar .p-menubar-root-list .p-menuitem-text {
+    font-size: 1rem;
+  }
+
+  .header-glass .p-menubar .p-menubar-root-list > .p-menuitem > .p-menuitem-content:hover,
+  .header-glass .p-menubar .p-menubar-root-list > .p-menuitem.p-focus > .p-menuitem-content {
+    background: rgba(236, 243, 158, 0.14) !important;
+  }
+
+  /* no menu aberto não precisa do "pulinho" do hover do desktop */
+  .header-glass .main-menubar.p-menubar .p-menubar-root-list > .p-menuitem:not(.p-highlight):not(.p-disabled) > .p-menuitem-content:hover .p-menuitem-link {
+    transform: none;
+  }
+
+  .nav-user-controls {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-glass {
+    --header-pad: 1rem;
     padding-inline: 1rem;
+  }
+
+  .btn-logout-modern,
+  .btn-login-modern {
+    min-height: 2.75rem;
   }
 
   .user-text-container {
@@ -166,5 +250,92 @@
 
   .main-menubar.p-menubar .p-menubar-root-list {
     margin-right: 0;
+  }
+}
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .btn-login-modern:hover,
+  .btn-logout-modern:hover {
+    transform: none;
+  }
+
+  .btn-login-modern:active,
+  .btn-logout-modern:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   Barra inferior do paciente (celular). Os 3 destinos do paciente ficam
+   fixos embaixo, onde o polegar alcança, e o hambúrguer some para ele.
+   Em telas maiores a barra não aparece e o menu de cima continua igual.
+   ========================================================================== */
+.nav-inferior {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .header-paciente .p-menubar .p-menubar-button {
+    display: none;
+  }
+
+  .nav-inferior {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    /* env(): espaço da barra de gestos do iPhone, quando existir */
+    padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+    background: var(--text);
+    border-top: 1px solid rgba(191, 219, 247, 0.15);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .nav-inferior-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 3.25rem;
+    border-radius: 0.75rem;
+    color: var(--pale-sky);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .nav-inferior-item i {
+    font-size: 1.25rem;
+  }
+
+  .nav-inferior-item.ativo {
+    color: var(--white);
+    background: rgba(236, 243, 158, 0.14);
+  }
+
+  .nav-inferior-item:active {
+    background: rgba(236, 243, 158, 0.2);
+  }
+
+  .nav-inferior-item:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -3px;
+  }
+
+  /* a barra é fixa: a página ganha um espaço no fim para o rodapé
+     não ficar escondido atrás dela (e os avisos sobem junto) */
+  body:has(.nav-inferior) {
+    padding-bottom: calc(4.1rem + env(safe-area-inset-bottom));
+  }
+
+  body:has(.nav-inferior) .alert-toast-container[class*='--bottom'] {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }

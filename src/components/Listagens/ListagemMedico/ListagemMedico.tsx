@@ -8,6 +8,8 @@ import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -54,6 +56,9 @@ function ListagemMedicos(): JSX.Element {
     const medicosFiltrados = useMemo(() => medicos.filter(medico =>
         Utilitario.corresponde(busca, medico.nome, medico.especialidade, medico.crm)
     ), [medicos, busca]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(medicosFiltrados, busca);
 
     return (
         <div className="medflow-list-wrapper">
@@ -133,26 +138,26 @@ function ListagemMedicos(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : medicosFiltrados.length > 0 ? (
-                                medicosFiltrados.map((medico) => (
+                                paginacao.itensDaPagina.map((medico) => (
                                     <tr key={medico.idMedico}>
-                                        <td>
+                                        <td className="cel-titulo">
                                             <div className="item-box">
                                                 <div className="avatar-icon" aria-hidden="true">
                                                     {medico.nome.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <span className="text-bold">{medico.nome}</span>
-                                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>CRM {Utilitario.formatarCrm(medico.crm)}</div>
+                                                    <div className="texto-secundario">CRM {Utilitario.formatarCrm(medico.crm)}</div>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>{medico.especialidade}</td>
-                                        <td>
+                                        <td data-label="Especialidade">{medico.especialidade}</td>
+                                        <td data-label="Valor">
                                             <span className="money-tag">
                                                 {Utilitario.formatarParaReal(medico.valorConsulta)}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td className="cel-acoes">
                                             <div className="btn-group">
                                                 <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/medico/${medico.idMedico}`)}>Detalhes</button>
                                                 <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/medico/${medico.idMedico}`)}>Atualizar</button>
@@ -171,6 +176,8 @@ function ListagemMedicos(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />

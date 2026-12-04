@@ -44,7 +44,7 @@
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
 }
 
-.hero-badge {
+.carrossel-badge {
     display: inline-block;
     padding: 6px 14px;
     border-radius: 999px;
@@ -53,10 +53,13 @@
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 1px;
+    /* antes vinham "emprestados" do .hero-badge da Home (mesmo nome de classe) */
+    border: 1px solid rgba(236, 243, 158, 0.35);
+    text-transform: uppercase;
 }
 
-.hero-title { margin: 20px 0 14px; color: #FFFFFF; font-size: 2.5rem; font-weight: 800; line-height: 1.08; }
-.hero-desc { margin: 0 0 26px; color: #E2E8F0; font-size: 1.1rem; line-height: 1.6; }
+.carrossel-titulo { margin: 20px 0 14px; color: #FFFFFF; font-size: 2.5rem; font-weight: 800; line-height: 1.08; }
+.carrossel-texto { margin: 0 0 26px; color: #E2E8F0; font-size: 1.1rem; line-height: 1.6; }
 .btn-hero-primary { padding: 14px 32px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0284C7 0%, #00AAFF 100%); color: #FFFFFF; font-weight: 700; cursor: pointer; box-shadow: 0 10px 20px rgba(0, 170, 255, 0.3); transition: all 0.3s ease; }
 .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0, 170, 255, 0.4); }
 .swiper-fullscreen .swiper-button-next, .swiper-fullscreen .swiper-button-prev { color: #00AAFF; filter: drop-shadow(0 0 8px rgba(0, 170, 255, 0.5)); }
@@ -64,11 +67,22 @@
 .swiper-fullscreen .swiper-pagination-bullet { width: 9px; height: 9px; background: rgba(255, 255, 255, 0.65); opacity: 1; }
 .swiper-fullscreen .swiper-pagination-bullet-active { width: 28px; border-radius: 999px; background: #16A34A; }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
     .carrossel-wrapper-fullscreen { width: 100%; margin: 0; }
     .slide-content-container { padding: 1rem; }
     .glass-card-hero { width: 100%; padding: 1.5rem; border-radius: 16px; }
-    .hero-title { font-size: 1.65rem; }
-    .hero-desc { font-size: 0.9rem; line-height: 1.45; }
+    .carrossel-titulo { font-size: 1.65rem; }
+    .carrossel-texto { font-size: 0.9rem; line-height: 1.45; }
     .swiper-fullscreen .swiper-button-next, .swiper-fullscreen .swiper-button-prev { display: none; }
+}
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .btn-hero-primary:hover {
+    transform: none;
+  }
+
+  .btn-hero-primary:active {
+    transform: scale(0.97);
+  }
 }

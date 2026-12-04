@@ -11,6 +11,8 @@ import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { usuarioLogado } from "../../../utils/sessao";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -73,6 +75,9 @@ function ListagemConsultas(): JSX.Element {
             consulta.medico.especialidade
         )
     ), [consultas, busca, filtroStatus]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(consultasFiltradas, `${busca}|${filtroStatus}`);
 
     // O que cada perfil pode fazer em cada consulta
     const podeEditar = (c: ConsultaDTO) => perfil === 'ADMIN' && Utilitario.consultaEditavel(c.status);
@@ -184,44 +189,36 @@ function ListagemConsultas(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : consultasFiltradas.length > 0 ? (
-                                consultasFiltradas.map((consulta) => {
+                                paginacao.itensDaPagina.map((consulta) => {
                                     const { data, hora } = Utilitario.formatarDataHora(consulta.dataHora);
                                     return (
                                         <tr key={consulta.idConsulta}>
-                                            <td>
+                                            <td className="cel-titulo">
                                                 <div className="text-bold">{data}</div>
-                                                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>às {hora}</div>
+                                                <div className="texto-secundario">às {hora}</div>
                                             </td>
-                                            {mostraPaciente && <td>{consulta.paciente.nomePaciente}</td>}
+                                            {mostraPaciente && <td data-label="Paciente">{consulta.paciente.nomePaciente}</td>}
                                             {mostraMedico && (
-                                                <td>
-                                                    <div>{consulta.medico.nomeMedico}</div>
-                                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{consulta.medico.especialidade}</div>
+                                                <td data-label="Médico">
+                                                    <div>
+                                                        <div>{consulta.medico.nomeMedico}</div>
+                                                        <div className="texto-secundario">{consulta.medico.especialidade}</div>
+                                                    </div>
                                                 </td>
                                             )}
-                                            <td>
+                                            <td data-label="Status">
                                                 <Tag
                                                     className="status-tag"
                                                     value={Utilitario.textoDoStatus(consulta.status)}
                                                     severity={Utilitario.corDoStatus(consulta.status)}
                                                 />
                                             </td>
-                                            <td>
-                                                <div
-                                                    title={consulta.triagemSintomas}
-                                                    style={{
-                                                        fontSize: '0.85rem',
-                                                        color: 'var(--text-muted)',
-                                                        maxWidth: '180px',
-                                                        whiteSpace: 'nowrap',
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis'
-                                                    }}
-                                                >
+                                            <td data-label="Triagem">
+                                                <div className="texto-truncado" title={consulta.triagemSintomas}>
                                                     {consulta.triagemSintomas}
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td className="cel-acoes">
                                                 <div className="btn-group">
                                                     <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/consulta/${consulta.idConsulta}`)}>
                                                         Detalhes
@@ -251,6 +248,8 @@ function ListagemConsultas(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />
