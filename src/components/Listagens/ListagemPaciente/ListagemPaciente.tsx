@@ -112,7 +112,7 @@ function ListagemPacientes(): JSX.Element {
                                 <th>Paciente</th>
                                 <th>CPF</th>
                                 <th>Telefone</th>
-                                <th style={{ textAlign: 'center' }}>Ações</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
