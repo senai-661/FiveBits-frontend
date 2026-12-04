@@ -194,7 +194,7 @@
   color: var(--white);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .service-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -206,7 +206,7 @@
   }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 767px) {
   .service-grid,
   .portfolio-grid {
     grid-template-columns: 1fr;
@@ -219,3 +219,16 @@
   }
 }
 
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .service-card:hover,
+  .service-btn:hover,
+  .portfolio-card:hover,
+  .portfolio-card:hover img {
+    transform: none;
+  }
+
+  .service-btn:active {
+    transform: scale(0.97);
+  }
+}

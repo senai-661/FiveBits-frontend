@@ -74,6 +74,8 @@
 /* No celular a tabela rola na horizontal dentro do card (a página não rola de lado) */
 .table-container {
   max-width: 100%;
+  /* ao trocar de página a tela rola até aqui; a margem desconta o cabeçalho fixo */
+  scroll-margin-top: 5.5rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   border: 1px solid var(--border);
@@ -334,34 +336,197 @@
   white-space: nowrap;
 }
 
-@media (max-width: 600px) {
+/* Textos de apoio dentro das células (antes eram estilos inline no TSX,
+   que não podem ser ajustados por media query) */
+.texto-secundario {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.texto-truncado {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Celular (< 768px): cabeçalho e filtros empilhados, botão largo
+   ========================================================================== */
+@media (max-width: 767px) {
   .campo-busca.estreito {
     flex: 1 1 100%;
   }
+
+  /* 16px evita o zoom automático do iOS ao tocar no campo */
+  .campo-busca input,
+  .campo-busca select {
+    font-size: 1rem;
+  }
+
   .page-header {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
   }
+
   .btn-novo {
     width: 100%;
   }
+
   .main-content {
     padding-top: 2rem;
   }
-  /* tabela mais compacta: cabe mais coluna antes de precisar rolar */
+}
+
+/* ==========================================================================
+   Celular e tablet (< 1024px): cada linha da tabela vira um card.
+   Os títulos das colunas somem e cada célula mostra o próprio rótulo,
+   que vem do atributo data-label="..." do <td> (via ::before).
+   No desktop continua a tabela normal (com rolagem lateral só dentro
+   do card, se faltar espaço).
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* o container deixa de ser a "moldura" da tabela: os cards têm a sua */
+  .table-container {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
   .medflow-table {
-    min-width: 560px;
+    min-width: 0;
   }
-  .medflow-table th,
+
+  .medflow-table,
+  .medflow-table tbody,
+  .medflow-table tr,
   .medflow-table td {
-    padding: 0.8rem 0.9rem;
+    display: block;
+    width: 100%;
   }
-  .medflow-table td {
-    font-size: 0.88rem;
+
+  /* esconde o cabeçalho só da tela (leitores de tela continuam lendo) */
+  .medflow-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
-  .avatar-icon {
-    display: none;
+
+  .medflow-table tbody tr {
+    margin-bottom: 0.85rem;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .medflow-table tbody tr:hover {
+    background: var(--surface-raised);
+  }
+
+  .medflow-table td,
+  .medflow-table tr:last-child td {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+
+  .medflow-table tbody tr td:last-child {
+    border-bottom: 0;
+  }
+
+  /* célula com rótulo: "RÓTULO ........ valor" lado a lado */
+  .medflow-table td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+  }
+
+  .medflow-table td[data-label]::before {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .medflow-table td[data-label] > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* primeira célula (nome / data) vira o título do card */
+  .medflow-table .cel-titulo {
+    font-size: 1.02rem;
+  }
+
+  .texto-truncado {
+    max-width: 60vw;
+  }
+
+  /* botões dividem a largura do card e ganham área de toque de 44px */
+  .cel-acoes .btn-group {
+    padding-top: 0.25rem;
+  }
+
+  .cel-acoes .btn-minimal {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-height: 2.75rem;
+    font-size: 0.85rem;
+  }
+
+  /* linhas de "carregando", "vazio" e "erro" ficam como um card simples */
+  .medflow-table td[colspan] {
+    border-bottom: 0;
   }
 }
 
+/* Tablet (768px a 1023px): os cards ficam em 2 colunas */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .medflow-table tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
 
+  .medflow-table tbody tr {
+    margin-bottom: 0;
+  }
+
+  /* carregando / vazio / erro ocupam as 2 colunas */
+  .medflow-table tbody tr:has(td[colspan]) {
+    grid-column: 1 / -1;
+  }
+
+  .texto-truncado {
+    max-width: 22vw;
+  }
+}
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .btn-novo:hover,
+  .btn-minimal:hover,
+  .btn-retry:hover {
+    transform: none;
+  }
+
+  .btn-novo:active,
+  .btn-minimal:active,
+  .btn-retry:active {
+    transform: scale(0.97);
+  }
+}

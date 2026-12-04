@@ -1,5 +1,5 @@
 import { type JSX, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Menubar } from 'primereact/menubar';
 import type { MenuItem } from 'primereact/menuitem';
 import AuthRequests from '../../fetch/AuthRequests';
@@ -26,6 +26,17 @@ const ITENS_MENU: ItemMenu[] = [
     { label: 'Minha agenda', icon: 'pi pi-calendar', rota: '/lista/consulta', perfis: ['MEDICO'] },
     { label: 'Minhas consultas', icon: 'pi pi-calendar', rota: '/lista/consulta', perfis: ['PACIENTE'] },
     { label: 'Agendar consulta', icon: 'pi pi-calendar-plus', rota: '/cadastro/consulta', perfis: ['PACIENTE'] },
+];
+
+/**
+ * Barra inferior do paciente (só no celular, ver Navegacao.css).
+ * O paciente tem poucos destinos, então eles ficam sempre à vista,
+ * ao alcance do polegar, como nos aplicativos de celular.
+ */
+const ITENS_BARRA_PACIENTE = [
+    { label: 'Início', icon: 'pi pi-home', rota: '/bem-vindo' },
+    { label: 'Consultas', icon: 'pi pi-calendar', rota: '/lista/consulta' },
+    { label: 'Agendar', icon: 'pi pi-calendar-plus', rota: '/cadastro/consulta' },
 ];
 
 function Navegacao(): JSX.Element {
@@ -69,15 +80,35 @@ function Navegacao(): JSX.Element {
         </div>
     );
 
+    const ehPaciente = usuario?.role === 'PACIENTE';
+
     return (
-        <header className="header-glass">
-            <Menubar
-                model={items}
-                start={startSection}
-                end={endSection}
-                className="main-menubar"
-            />
-        </header>
+        <>
+            <header className={ehPaciente ? "header-glass header-paciente" : "header-glass"}>
+                <Menubar
+                    model={items}
+                    start={startSection}
+                    end={endSection}
+                    className="main-menubar"
+                />
+            </header>
+
+            {ehPaciente && (
+                <nav className="nav-inferior" aria-label="Navegação do paciente">
+                    {ITENS_BARRA_PACIENTE.map(item => (
+                        <NavLink
+                            key={item.rota}
+                            to={item.rota}
+                            end
+                            className={({ isActive }) => (isActive ? "nav-inferior-item ativo" : "nav-inferior-item")}
+                        >
+                            <i className={item.icon} aria-hidden="true"></i>
+                            <span>{item.label}</span>
+                        </NavLink>
+                    ))}
+                </nav>
+            )}
+        </>
     );
 }
 

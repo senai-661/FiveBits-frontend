@@ -1,0 +1,126 @@
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.resumo {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.resumo strong {
+  color: var(--text);
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.numeros {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.botao i {
+  font-size: 0.75rem;
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.botao:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* página em que o usuário está: mesma cor escura do cabeçalho */
+.atual,
+.atual:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--white);
+  cursor: default;
+}
+
+.reticencias {
+  min-width: 1.25rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* "Página X de Y" só aparece no celular, no lugar dos números */
+.paginaCelular {
+  display: none;
+}
+
+/* Celular: os números não cabem (e são alvos pequenos); ficam só
+   "Anterior" e "Próxima" ocupando a largura, com 44px de altura */
+@media (max-width: 767px) {
+  .paginacao {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .controles {
+    justify-content: space-between;
+  }
+
+  .numeros {
+    display: none;
+  }
+
+  .paginaCelular {
+    display: block;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .botao {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .textoSeta {
+    display: none;
+  }
+}

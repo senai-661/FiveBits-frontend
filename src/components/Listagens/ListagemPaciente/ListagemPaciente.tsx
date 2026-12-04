@@ -8,6 +8,8 @@ import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../../components/ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -53,6 +55,9 @@ function ListagemPacientes(): JSX.Element {
         Utilitario.corresponde(busca, paciente.nome) ||
         (busca.replace(/\D/g, '') !== '' && paciente.cpf.includes(busca.replace(/\D/g, '')))
     ), [pacientes, busca]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(pacientesFiltrados, busca);
 
     return (
         <div className="medflow-list-wrapper">
@@ -112,7 +117,7 @@ function ListagemPacientes(): JSX.Element {
                                 <th>Paciente</th>
                                 <th>CPF</th>
                                 <th>Telefone</th>
-                                <th style={{ textAlign: 'center' }}>Ações</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -132,9 +137,9 @@ function ListagemPacientes(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : pacientesFiltrados.length > 0 ? (
-                                pacientesFiltrados.map((paciente) => (
+                                paginacao.itensDaPagina.map((paciente) => (
                                     <tr key={paciente.idPaciente}>
-                                        <td>
+                                        <td className="cel-titulo">
                                             <div className="item-box">
                                                 <div className="avatar-icon" aria-hidden="true">
                                                     {paciente.nome.charAt(0).toUpperCase()}
@@ -142,12 +147,12 @@ function ListagemPacientes(): JSX.Element {
                                                 <span className="text-bold">{paciente.nome}</span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="CPF">
                                             {/* Na lista o CPF aparece mascarado (LGPD); o completo fica nos detalhes */}
                                             <span className="info-tag" title="CPF completo nos detalhes do paciente">{Utilitario.mascararCpf(paciente.cpf)}</span>
                                         </td>
-                                        <td>{paciente.telefone ? Utilitario.formatarTelefone(paciente.telefone) : "Não informado"}</td>
-                                        <td>
+                                        <td data-label="Telefone">{paciente.telefone ? Utilitario.formatarTelefone(paciente.telefone) : "Não informado"}</td>
+                                        <td className="cel-acoes">
                                             <div className="btn-group">
                                                 <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/paciente/${paciente.idPaciente}`)}>Detalhes</button>
                                                 <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/paciente/${paciente.idPaciente}`)}>Atualizar</button>
@@ -171,6 +176,8 @@ function ListagemPacientes(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />
