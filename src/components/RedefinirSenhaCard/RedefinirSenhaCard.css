@@ -1,0 +1,49 @@
+.confirmacao-icon.senha-icone {
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.senha-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.senha-campo input {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.senha-campo input:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.senha-dica {
+    display: block;
+    margin: -0.25rem 0 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.confirmacao-content p.senha-erro {
+    margin: 0 0 0.9rem;
+    color: #b72f2f;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.confirmacao-btn.senha-salvar:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}

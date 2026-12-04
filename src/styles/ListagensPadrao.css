@@ -71,8 +71,11 @@
   outline-offset: 3px;
 }
 
+/* No celular a tabela rola na horizontal dentro do card (a página não rola de lado) */
 .table-container {
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -270,7 +273,71 @@
 
 
 
+/* Barra de busca e filtros das listagens */
+.toolbar-busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.campo-busca {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1 1 260px;
+}
+
+.campo-busca.estreito {
+  flex: 0 1 200px;
+}
+
+.campo-busca label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.campo-busca input,
+.campo-busca select {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.campo-busca input:focus-visible,
+.campo-busca select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.contador-resultados {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.loading-state {
+  padding: 3rem 2rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.status-tag {
+  white-space: nowrap;
+}
+
 @media (max-width: 600px) {
+  .campo-busca.estreito {
+    flex: 1 1 100%;
+  }
   .page-header {
     align-items: flex-start;
     flex-direction: column;
@@ -280,6 +347,20 @@
   }
   .main-content {
     padding-top: 2rem;
+  }
+  /* tabela mais compacta: cabe mais coluna antes de precisar rolar */
+  .medflow-table {
+    min-width: 560px;
+  }
+  .medflow-table th,
+  .medflow-table td {
+    padding: 0.8rem 0.9rem;
+  }
+  .medflow-table td {
+    font-size: 0.88rem;
+  }
+  .avatar-icon {
+    display: none;
   }
 }
 

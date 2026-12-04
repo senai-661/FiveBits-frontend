@@ -3,6 +3,7 @@ import { Card } from 'primereact/card';
 import { Divider } from 'primereact/divider';
 import { useNavigate } from 'react-router-dom';
 import PacienteRequest from '../../../fetch/PacienteRequest';
+import { mensagemDoErro } from '../../../fetch/apiFetch';
 import type { PacienteDTO } from '../../../dto/PacienteDTO';
 import Utilitario from '../../../utils/Utilitario';
 import { AlertCard, type AlertVariant } from '../../AlertCard';
@@ -66,8 +67,8 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                     telefone: paciente.telefone ? Utilitario.formatarTelefone(paciente.telefone) : '',
                     dataNascimento: formatarDataParaInput(paciente.dataNascimento),
                 });
-            } catch {
-                setErro('Não foi possível carregar os dados do paciente.');
+            } catch (error) {
+                setErro(mensagemDoErro(error));
             } finally {
                 setCarregando(false);
             }
@@ -102,36 +103,26 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
         }
 
         const cpf = formData.cpf.replace(/\D/g, '');
-
-        if (cpf.length !== 11) {
-            setAlerta({
-                variant: 'warning',
-                title: 'CPF Incompleto',
-                message: 'O CPF deve conter exatamente 11 dígitos numéricos.',
-            });
-            return;
-        }
-
         const dataNascimento = String(formData.dataNascimento).trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
-            setAlerta({
-                variant: 'warning',
-                title: 'Data Inválida',
-                message: 'Informe uma data de nascimento válida.',
-            });
+
+        // Mesmas regras do cadastro (e do back-end e do banco)
+        const erro = Utilitario.validarNome(formData.nome)
+            ?? (Utilitario.validarCpf(cpf) ? null : 'CPF inválido. Confira os números digitados.')
+            ?? Utilitario.validarDataNascimento(dataNascimento)
+            ?? Utilitario.validarTelefone(formData.telefone);
+        if (erro) {
+            setAlerta({ variant: 'warning', title: 'Confira os dados', message: erro });
             return;
         }
 
         setSalvando(true);
-        const resposta = await PacienteRequest.atualizarPaciente(idPaciente, {
-            nome: formData.nome.trim(),
-            cpf,
-            telefone: formData.telefone?.replace(/\D/g, '') || undefined,
-            dataNascimento,
-        });
-        setSalvando(false);
-
-        if (resposta.sucesso) {
+        try {
+            await PacienteRequest.atualizarPaciente(idPaciente, {
+                nome: formData.nome.trim(),
+                cpf,
+                telefone: formData.telefone?.replace(/\D/g, '') || undefined,
+                dataNascimento,
+            });
             navigate(`/detalhes/paciente/${idPaciente}`, {
                 state: {
                     alerta: {
@@ -142,12 +133,14 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                     }
                 }
             });
-        } else {
+        } catch (error) {
             setAlerta({
                 variant: 'danger',
                 title: 'Falha na Atualização',
-                message: resposta.mensagem || 'Ocorreu um erro ao atualizar o paciente.',
+                message: mensagemDoErro(error),
             });
+        } finally {
+            setSalvando(false);
         }
     };
 

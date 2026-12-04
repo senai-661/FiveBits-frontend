@@ -5,10 +5,35 @@ import { Tag } from "primereact/tag";
 import { Divider } from "primereact/divider";
 import { Message } from "primereact/message";
 import ConsultaRequests from "../../../fetch/ConsultaRequest.ts";
-import type { ConsultaDTO } from "../../../dto/ConsultaDTO";
+import type { ConsultaDTO, StatusConsulta } from "../../../dto/ConsultaDTO";
 import { useNavigate } from "react-router-dom";
 import Utilitario from "../../../utils/Utilitario";
+import { usuarioLogado, type Perfil } from "../../../utils/sessao";
+import { mensagemDoErro } from "../../../fetch/apiFetch";
+import { AlertCard } from "../../AlertCard";
+import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import styles from "../../../styles/DetalhesPadrao.module.css";
+
+const ROTULO_ACAO: Record<StatusConsulta, string> = {
+    Pendente: 'Voltar para pendente',
+    Confirmado: 'Confirmar',
+    Concluido: 'Concluir',
+    Cancelado: 'Cancelar',
+};
+
+/**
+ * Botões de status que o perfil pode usar, de acordo com o status atual
+ * (mesmas regras da procedure sp_atualizar_consulta).
+ */
+function acoesPermitidas(status: StatusConsulta | undefined, dataHora: string, perfil: Perfil | undefined): StatusConsulta[] {
+    if (perfil === 'PACIENTE') return status === 'Pendente' ? ['Cancelado'] : [];
+    if (perfil !== 'ADMIN' && perfil !== 'MEDICO') return [];
+
+    const jaPassou = new Date(dataHora) <= new Date();
+    return Utilitario.transicoesPermitidas(status)
+        .filter(s => s !== status && s !== 'Pendente')
+        .filter(s => s !== 'Concluido' || jaPassou); // só conclui depois do horário
+}
 
 interface DetalhesConsultaProps {
     id_consulta: number;
@@ -23,6 +48,11 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
+    const perfil = usuarioLogado()?.role;
+    const [recarregar, setRecarregar] = useState(0);
+    const [acao, setAcao] = useState<StatusConsulta | null>(null);
+    const [salvando, setSalvando] = useState(false);
+    const [erroAcao, setErroAcao] = useState<string | null>(null);
 
     useEffect(() => {
         async function buscarDados() {
@@ -37,15 +67,37 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                     setError("Consulta não encontrada.");
                 }
             } catch (err) {
-                console.error("Erro ao carregar detalhes da consulta:", err);
-                setError("Ocorreu um erro ao buscar as informações da consulta.");
+                setError(mensagemDoErro(err));
             } finally {
                 setLoading(false);
             }
         }
 
         buscarDados();
-    }, [id_consulta]);
+    }, [id_consulta, recarregar]);
+
+    /**
+     * Muda o status da consulta (confirmar, concluir, cancelar).
+     * Paciente cancela pelo DELETE (só pendentes); médico e admin usam o PUT com o novo status.
+     */
+    async function alterarStatus(novoStatus: StatusConsulta) {
+        if (!consulta?.idConsulta) return;
+        setAcao(null);
+        setSalvando(true);
+        setErroAcao(null);
+        try {
+            if (novoStatus === 'Cancelado' && perfil === 'PACIENTE') {
+                await ConsultaRequests.deletarConsulta(consulta.idConsulta);
+            } else {
+                await ConsultaRequests.atualizarConsulta(consulta.idConsulta, { status: novoStatus });
+            }
+            setRecarregar(n => n + 1);
+        } catch (err) {
+            setErroAcao(mensagemDoErro(err));
+        } finally {
+            setSalvando(false);
+        }
+    }
 
     if (loading) {
         return (
@@ -91,7 +143,7 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                             <h2 className={styles.headerTitle}>Consulta #{consulta.idConsulta}</h2>
                             <div className={styles.headerSubtitle}>
                                 <span>Status da Consulta</span>
-                                <Tag value={consulta.status || "Pendente"} severity="info" className="px-3 py-1 text-sm font-semibold" />
+                                <Tag value={Utilitario.textoDoStatus(consulta.status)} severity={Utilitario.corDoStatus(consulta.status)} className="px-3 py-1 text-sm font-semibold" />
                             </div>
                         </div>
 
@@ -109,7 +161,7 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>CPF</span>
-                                        <span className={styles.fieldValue}>{consulta.paciente.cpf}</span>
+                                        <span className={styles.fieldValue}>{Utilitario.formatarCpf(consulta.paciente.cpf)}</span>
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>Telefone</span>
@@ -117,7 +169,7 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>Data de Nascimento</span>
-                                        <span className={styles.fieldValue}>{new Date(consulta.paciente.dataNascimento).toLocaleDateString('pt-BR')}</span>
+                                        <span className={styles.fieldValue}>{Utilitario.formatarData(consulta.paciente.dataNascimento)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -153,7 +205,7 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                                 <div className={styles.sectionText}>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>Data e Hora</span>
-                                        <span className={styles.fieldValue}>{new Date(consulta.dataHora).toLocaleString('pt-BR')}</span>
+                                        <span className={styles.fieldValue}>{Utilitario.formatarDataHora(consulta.dataHora).data} às {Utilitario.formatarDataHora(consulta.dataHora).hora}</span>
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>Modalidade</span>
@@ -177,13 +229,49 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                     </div>
                 </Card>
 
+                {erroAcao && (
+                    <div style={{ marginTop: '1rem' }}>
+                        <AlertCard
+                            variant="danger"
+                            type="banner"
+                            title="Não foi possível alterar o status"
+                            message={erroAcao}
+                            onClose={() => setErroAcao(null)}
+                        />
+                    </div>
+                )}
+
+                {acao && (
+                    <ConfirmacaoCard
+                        titulo={`${ROTULO_ACAO[acao]} consulta?`}
+                        mensagem={acao === 'Cancelado'
+                            ? 'A consulta será marcada como cancelada e o horário ficará livre.'
+                            : `O status da consulta passará para "${Utilitario.textoDoStatus(acao)}".`}
+                        rotuloConfirmar={`${ROTULO_ACAO[acao]} consulta`}
+                        onCancelar={() => setAcao(null)}
+                        onConfirmar={() => alterarStatus(acao)}
+                    />
+                )}
+
                 <div className={styles.buttonGroup}>
-                    <button
-                        className={styles.buttonPrimary}
-                        onClick={() => navigate(`/atualizar/consulta/${consulta.idConsulta}`)}//navigate(`/atualizar/consulta/${consulta.idConsulta}`)}
-                    >
-                        Editar Consulta
-                    </button>
+                    {acoesPermitidas(consulta.status, consulta.dataHora, perfil).map(status => (
+                        <button
+                            key={status}
+                            className={status === 'Cancelado' ? styles.buttonSecondary : styles.buttonPrimary}
+                            disabled={salvando}
+                            onClick={() => setAcao(status)}
+                        >
+                            {ROTULO_ACAO[status]}
+                        </button>
+                    ))}
+                    {perfil === 'ADMIN' && Utilitario.consultaEditavel(consulta.status) && (
+                        <button
+                            className={styles.buttonPrimary}
+                            onClick={() => navigate(`/atualizar/consulta/${consulta.idConsulta}`)}
+                        >
+                            Editar Consulta
+                        </button>
+                    )}
                     <button
                         className={styles.buttonSecondary}
                         onClick={() => navigate(`/lista/consulta`)}

@@ -6,9 +6,13 @@ interface ConfirmacaoCardProps {
     mensagem: string;
     onConfirmar: () => void;
     onCancelar: () => void;
+    /** Texto do botão que executa a ação (ex.: "Remover", "Cancelar consulta") */
+    rotuloConfirmar?: string;
+    /** Texto do botão que fecha sem fazer nada */
+    rotuloVoltar?: string;
 }
 
-function ConfirmacaoCard({ titulo, mensagem, onConfirmar, onCancelar }: ConfirmacaoCardProps) {
+function ConfirmacaoCard({ titulo, mensagem, onConfirmar, onCancelar, rotuloConfirmar = "Confirmar", rotuloVoltar = "Voltar" }: ConfirmacaoCardProps) {
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
@@ -39,10 +43,10 @@ function ConfirmacaoCard({ titulo, mensagem, onConfirmar, onCancelar }: Confirma
                     <p id="confirmacao-mensagem">{mensagem}</p>
                     <div className="confirmacao-actions">
                         <button ref={cancelButtonRef} type="button" className="confirmacao-btn cancel" onClick={onCancelar}>
-                            Cancelar
+                            {rotuloVoltar}
                         </button>
                         <button type="button" className="confirmacao-btn confirm" onClick={onConfirmar}>
-                            Confirmar exclusão
+                            {rotuloConfirmar}
                         </button>
                     </div>
                 </div>

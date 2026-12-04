@@ -1,8 +1,12 @@
+export type StatusConsulta = 'Pendente' | 'Confirmado' | 'Cancelado' | 'Concluido';
+export type ModalidadeConsulta = 'Pessoalmente' | 'Telemedicina';
+
+/** Consulta como vem da API (com dados de paciente e médico) */
 export interface ConsultaDTO {
     idConsulta?: number;
-    dataHora: Date;
-    status?: 'Pendente' | 'Confirmado' | 'Cancelado' | 'Concluido';
-    modalidade?: 'Pessoalmente' | 'Telemedicina';
+    dataHora: string; // ISO 8601 (ex.: 2027-05-10T17:30:00.000Z)
+    status?: StatusConsulta;
+    modalidade?: ModalidadeConsulta;
     triagemSintomas: string;
     situacao?: boolean;
 
@@ -11,7 +15,7 @@ export interface ConsultaDTO {
         nomePaciente: string;
         cpf: string;
         telefone?: string;
-        dataNascimento: Date;
+        dataNascimento: string;
         situacao?: boolean;
     };
 
@@ -23,4 +27,14 @@ export interface ConsultaDTO {
         valorConsulta: number;
         situacao?: boolean;
     };
+}
+
+/** Dados enviados à API para agendar/atualizar uma consulta */
+export interface ConsultaFormDTO {
+    idPaciente?: number;
+    idMedico: number;
+    dataHora: string; // ISO 8601 com fuso
+    status: StatusConsulta;
+    modalidade: ModalidadeConsulta;
+    triagemSintomas: string;
 }
