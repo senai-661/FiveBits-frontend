@@ -1,13 +1,13 @@
-import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { type JSX, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navegacao from "../../../components/Navegacao/Navegacao";
 import Rodape from "../../../components/Rodape/Rodape";
 import PacienteRequests from "../../../fetch/PacienteRequest";
 import { mensagemDoErro } from "../../../fetch/apiFetch";
-import type { PacienteDTO } from "../../../dto/PacienteDTO";
 import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../../components/ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
+import { useListaApi } from "../../../utils/useListaApi";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -16,35 +16,19 @@ interface AlertaState {
     message: string;
 }
 
+/** Fora do componente para ser estável (o hook busca de novo se ela mudar). */
+const buscarLista = () => PacienteRequests.obterListaDePacientes();
+
 function ListagemPacientes(): JSX.Element {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [pacientes, setPacientes] = useState<PacienteDTO[]>([]);
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState<string | null>(null);
+    const { itens: pacientes, setItens: setPacientes, carregando, erro, recarregar: buscarPacientes } = useListaApi(buscarLista);
     const [busca, setBusca] = useState('');
     const [pacienteParaExcluir, setPacienteParaExcluir] = useState<{ id: number; nome: string } | null>(null);
     const [alerta, setAlerta] = useState<AlertaState | null>(
         (location.state as { alerta?: AlertaState })?.alerta || null
     );
-
-    const buscarPacientes = useCallback(async () => {
-        setErro(null);
-        setCarregando(true);
-        try {
-            setPacientes(await PacienteRequests.obterListaDePacientes());
-        } catch (error) {
-            setErro(mensagemDoErro(error));
-        } finally {
-            setCarregando(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- busca inicial dos dados da API
-        buscarPacientes();
-    }, [buscarPacientes]);
 
     const handleRemoverPaciente = async () => {
         if (!pacienteParaExcluir) return;

@@ -1,4 +1,4 @@
-import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { type JSX, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
 import type { UsuarioDTO } from "../../../dto/UsuarioDTO";
@@ -11,6 +11,7 @@ import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import RedefinirSenhaCard from "../../RedefinirSenhaCard/RedefinirSenhaCard";
 import Utilitario from "../../../utils/Utilitario";
 import { nomeDoPerfil, usuarioLogado, type Perfil } from "../../../utils/sessao";
+import { useListaApi } from "../../../utils/useListaApi";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -28,14 +29,15 @@ const COR_DO_PERFIL: Record<Perfil, 'info' | 'warning' | 'success'> = {
     PACIENTE: 'success',
 };
 
+/** Fora do componente para ser estável (o hook busca de novo se ela mudar). */
+const buscarLista = () => UsuarioRequest.listar();
+
 function ListagemUsuarios(): JSX.Element {
     const navigate = useNavigate();
     const location = useLocation();
     const idUsuarioLogado = usuarioLogado()?.idUsuario ?? null;
 
-    const [usuarios, setUsuarios] = useState<UsuarioDTO[]>([]);
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState<string | null>(null);
+    const { itens: usuarios, carregando, erro, recarregar: buscarUsuarios } = useListaApi(buscarLista);
     const [busca, setBusca] = useState('');
     const [filtroPerfil, setFiltroPerfil] = useState<Perfil | ''>('');
     const [filtroSituacao, setFiltroSituacao] = useState<FiltroSituacao>('todos');
@@ -45,23 +47,6 @@ function ListagemUsuarios(): JSX.Element {
     const [usuarioParaSituacao, setUsuarioParaSituacao] = useState<UsuarioDTO | null>(null);
     const [usuarioParaSenha, setUsuarioParaSenha] = useState<UsuarioDTO | null>(null);
     const [salvandoSenha, setSalvandoSenha] = useState(false);
-
-    const buscarUsuarios = useCallback(async () => {
-        setErro(null);
-        setCarregando(true);
-        try {
-            setUsuarios(await UsuarioRequest.listar());
-        } catch (error) {
-            setErro(mensagemDoErro(error));
-        } finally {
-            setCarregando(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- busca inicial dos dados da API
-        buscarUsuarios();
-    }, [buscarUsuarios]);
 
     const alterarSituacao = async () => {
         if (!usuarioParaSituacao) return;

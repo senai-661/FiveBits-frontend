@@ -1,4 +1,4 @@
-import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { type JSX, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
 import type { ConsultaDTO, StatusConsulta } from "../../../dto/ConsultaDTO";
@@ -10,6 +10,7 @@ import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { usuarioLogado } from "../../../utils/sessao";
+import { useListaApi } from "../../../utils/useListaApi";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -21,38 +22,22 @@ interface AlertaState {
 
 const STATUS_FILTRO: Array<StatusConsulta | ''> = ['', 'Pendente', 'Confirmado', 'Concluido', 'Cancelado'];
 
+/** Fora do componente para ser estável (o hook busca de novo se ela mudar). */
+const buscarLista = () => ConsultaRequest.obterListaDeConsultas();
+
 function ListagemConsultas(): JSX.Element {
     const navigate = useNavigate();
     const location = useLocation();
     const usuario = usuarioLogado();
     const perfil = usuario?.role;
 
-    const [consultas, setConsultas] = useState<ConsultaDTO[]>([]);
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState<string | null>(null);
+    const { itens: consultas, carregando, erro, recarregar: buscarConsultas } = useListaApi(buscarLista);
     const [busca, setBusca] = useState('');
     const [filtroStatus, setFiltroStatus] = useState<StatusConsulta | ''>('');
 
     const initialAlerta = (location.state as { alerta?: AlertaState })?.alerta || null;
     const [alerta, setAlerta] = useState<AlertaState | null>(initialAlerta);
     const [consultaParaCancelar, setConsultaParaCancelar] = useState<number | null>(null);
-
-    const buscarConsultas = useCallback(async () => {
-        setErro(null);
-        setCarregando(true);
-        try {
-            setConsultas(await ConsultaRequest.obterListaDeConsultas());
-        } catch (error) {
-            setErro(mensagemDoErro(error));
-        } finally {
-            setCarregando(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- busca inicial dos dados da API
-        buscarConsultas();
-    }, [buscarConsultas]);
 
     const cancelarConsulta = async () => {
         if (consultaParaCancelar === null) return;
