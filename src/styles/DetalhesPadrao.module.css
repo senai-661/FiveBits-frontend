@@ -277,9 +277,36 @@
   }
 }
 
-@media (max-width: 600px) {
+/* Celular: os cards ficam um dentro do outro (página > card > Card do
+   PrimeReact > seção) e cada um tinha o seu padding. Somados, sobrava pouca
+   largura para os campos. Aqui o espaçamento interno diminui em cada camada. */
+@media (max-width: 767px) {
+  .detailsWrapper,
+  .skeletonWrapper,
+  .errorWrapper {
+    padding-inline: 0.75rem;
+  }
+
   .detailsWrapper {
-    padding-inline: 1rem;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .cardContent {
+    gap: 1.15rem;
+    padding: 1.35rem 1rem;
+  }
+
+  .detailsCard :global(.p-card) {
+    box-shadow: none;
+  }
+
+  .detailsCard :global(.p-card .p-card-body),
+  .detailsCard :global(.p-card .p-card-content) {
+    padding: 0;
+  }
+
+  .detailsCard {
+    border-radius: var(--radius-md);
   }
 
   .headerTitle {
@@ -287,7 +314,11 @@
   }
 
   .infoSection {
-    padding: 1rem;
+    padding: 1rem 0.9rem;
+  }
+
+  .fieldInput {
+    min-height: 2.75rem;
   }
 
   .buttonGroup {

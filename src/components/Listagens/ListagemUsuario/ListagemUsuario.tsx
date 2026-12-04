@@ -193,28 +193,28 @@ function ListagemUsuarios(): JSX.Element {
                                     const ehVoce = usuario.idUsuario === idUsuarioLogado;
                                     return (
                                         <tr key={usuario.idUsuario}>
-                                            <td>
+                                            <td className="cel-titulo">
                                                 <div className="item-box">
                                                     <div className="avatar-icon" aria-hidden="true">
                                                         {usuario.nome.charAt(0).toUpperCase()}
                                                     </div>
                                                     <div>
                                                         <span className="text-bold">{usuario.nome}{ehVoce && ' (você)'}</span>
-                                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{usuario.email}</div>
+                                                        <div className="texto-secundario">{usuario.email}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td data-label="Perfil">
                                                 <Tag className="status-tag" value={nomeDoPerfil(usuario.role)} severity={COR_DO_PERFIL[usuario.role]} />
                                             </td>
-                                            <td>
+                                            <td data-label="Situação">
                                                 <Tag
                                                     className="status-tag"
                                                     value={usuario.situacao ? 'Ativo' : 'Inativo'}
                                                     severity={usuario.situacao ? 'success' : 'danger'}
                                                 />
                                             </td>
-                                            <td>
+                                            <td className="cel-acoes">
                                                 <div className="btn-group">
                                                     <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/usuario/${usuario.idUsuario}`)}>Editar</button>
                                                     <button className="btn-minimal primary" onClick={() => setUsuarioParaSenha(usuario)}>Redefinir senha</button>

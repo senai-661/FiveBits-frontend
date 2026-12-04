@@ -224,6 +224,7 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                             <input
                                                 type="text"
                                                 name="crm"
+                                                autoCapitalize="characters"
                                                 required
                                                 maxLength={9}
                                                 value={formData.crm}
@@ -258,6 +259,7 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                             <input
                                                 type="number"
                                                 name="valorConsulta"
+                                                inputMode="decimal"
                                                 min="0.01"
                                                 max="9999.99"
                                                 step="0.01"

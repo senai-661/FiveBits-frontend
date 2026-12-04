@@ -33,3 +33,15 @@
     background: rgba(0, 13, 26, 0.82);
     border-top-color: rgba(255, 255, 255, 0.16);
 }
+
+/* No desktop a página cabe numa tela só (100vh, sem rolagem).
+   No celular (ou tela baixa, como celular deitado) cabeçalho + formulário +
+   rodapé não cabem: com overflow hidden o card ficava espremido e cortado.
+   Aqui a página volta a crescer e rolar normalmente. */
+@media (max-width: 767px), (max-height: 680px) {
+    .login-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+}

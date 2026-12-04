@@ -42,7 +42,22 @@
     border-top-color: rgba(255, 255, 255, 0.14);
 }
 
-@media (max-width: 520px) {
-    .welcome-main { padding: 0; }
-    .welcome-main > .carrossel-wrapper-fullscreen { flex: 1 1 auto; }
+/* dvh desconta a barra de endereço do celular (100vh cortava o rodapé no iOS) */
+.welcome-page { height: 100dvh; }
+
+/* Celular em pé: o carrossel ocupa a tela abaixo do menu e o rodapé vem
+   depois, rolando. Celular deitado (pouca altura): idem, com altura mínima
+   para o card do slide não ser cortado. */
+@media (max-width: 767px), (max-height: 560px) {
+    .welcome-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .welcome-main > .carrossel-wrapper-fullscreen {
+        flex: 0 0 auto;
+        height: calc(100dvh - 4rem);
+        min-height: 28rem;
+    }
 }

@@ -67,9 +67,12 @@
     .registerPrompt { margin-top: 0.9rem; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479px) {
     .demoBotoes { grid-template-columns: 1fr; }
-    .demoBotao { flex-direction: row; justify-content: center; }
+    .demoBotao { flex-direction: row; justify-content: center; min-height: 2.75rem; }
+    .loginButton { min-height: 3rem; }
+    /* links "Esqueci minha senha" / "Cadastre-se" com área de toque maior */
+    .passwordLabel a, .registerPrompt a { display: inline-block; padding: 0.35rem 0; }
     .loginStage { padding: 12px; }
     .loginCard { padding: 1.5rem; }
     .passwordLabel { align-items: flex-start; flex-direction: column; gap: 4px; }

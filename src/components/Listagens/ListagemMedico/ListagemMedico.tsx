@@ -135,24 +135,24 @@ function ListagemMedicos(): JSX.Element {
                             ) : medicosFiltrados.length > 0 ? (
                                 medicosFiltrados.map((medico) => (
                                     <tr key={medico.idMedico}>
-                                        <td>
+                                        <td className="cel-titulo">
                                             <div className="item-box">
                                                 <div className="avatar-icon" aria-hidden="true">
                                                     {medico.nome.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
                                                     <span className="text-bold">{medico.nome}</span>
-                                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>CRM {Utilitario.formatarCrm(medico.crm)}</div>
+                                                    <div className="texto-secundario">CRM {Utilitario.formatarCrm(medico.crm)}</div>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>{medico.especialidade}</td>
-                                        <td>
+                                        <td data-label="Especialidade">{medico.especialidade}</td>
+                                        <td data-label="Valor">
                                             <span className="money-tag">
                                                 {Utilitario.formatarParaReal(medico.valorConsulta)}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td className="cel-acoes">
                                             <div className="btn-group">
                                                 <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/medico/${medico.idMedico}`)}>Detalhes</button>
                                                 <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/medico/${medico.idMedico}`)}>Atualizar</button>

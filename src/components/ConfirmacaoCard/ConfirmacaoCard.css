@@ -58,7 +58,7 @@
 }
 
 .confirmacao-btn {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.65rem 0.9rem;
     border-radius: 0.55rem;
     font-size: 0.82rem;
@@ -118,7 +118,7 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479px) {
     .confirmacao-card {
         padding: 1.25rem;
     }

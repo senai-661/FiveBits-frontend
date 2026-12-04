@@ -211,6 +211,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                                 type="text"
                                                 name="nome"
                                                 id="nome"
+                                                autoComplete="name"
                                                 required
                                                 minLength={3}
                                                 value={formData.nome}
@@ -226,6 +227,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                                 type="text"
                                                 name="cpf"
                                                 id="cpf"
+                                                inputMode="numeric"
                                                 required
                                                 maxLength={14}
                                                 value={formData.cpf}
@@ -254,6 +256,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                                 type="tel"
                                                 name="telefone"
                                                 id="telefone"
+                                                autoComplete="tel"
                                                 value={formData.telefone}
                                                 onChange={handleChange}
                                                 placeholder="(xx) x xxxx-xxxx"
