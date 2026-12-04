@@ -6,6 +6,7 @@
 export type Perfil = 'ADMIN' | 'MEDICO' | 'PACIENTE';
 
 export interface UsuarioSessao {
+    idUsuario: number | null;
     nome: string;
     email: string;
     role: Perfil;
@@ -24,6 +25,7 @@ export function usuarioLogado(): UsuarioSessao | null {
     if (!localStorage.getItem('token') || !role) return null;
 
     return {
+        idUsuario: lerNumero('idUsuario'),
         nome: localStorage.getItem('nome') ?? '',
         email: localStorage.getItem('email') ?? '',
         role,

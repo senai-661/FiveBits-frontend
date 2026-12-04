@@ -22,6 +22,7 @@ const ITENS_MENU: ItemMenu[] = [
     { label: 'Pacientes', icon: 'pi pi-users', rota: '/lista/paciente', perfis: ['ADMIN'] },
     { label: 'Médicos', icon: 'pi pi-user-plus', rota: '/lista/medico', perfis: ['ADMIN'] },
     { label: 'Consultas', icon: 'pi pi-calendar', rota: '/lista/consulta', perfis: ['ADMIN'] },
+    { label: 'Usuários', icon: 'pi pi-id-card', rota: '/lista/usuario', perfis: ['ADMIN'] },
     { label: 'Minha agenda', icon: 'pi pi-calendar', rota: '/lista/consulta', perfis: ['MEDICO'] },
     { label: 'Minhas consultas', icon: 'pi pi-calendar', rota: '/lista/consulta', perfis: ['PACIENTE'] },
     { label: 'Agendar consulta', icon: 'pi pi-calendar-plus', rota: '/cadastro/consulta', perfis: ['PACIENTE'] },

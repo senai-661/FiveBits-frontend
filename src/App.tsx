@@ -18,6 +18,9 @@ import PAtualizarPaciente from './pages/PAtualizar/PAtualizarPaciente/PAtualizar
 import PAtualizarMedico from './pages/PAtualizar/PAtualizarMedico/PAtualizarMedico'
 import PAtualizarConsulta from './pages/PAtualizar/PAtualizarConsulta/PAtualizarConsulta'
 import { PAcessoNegado, PNaoEncontrado, PRecuperarSenha } from './pages/PMensagem/PMensagem'
+import PListagemUsuario from './components/Listagens/ListagemUsuario/ListagemUsuario'
+import PCadastroUsuario from './pages/PCadastro/PCadastroUsuario/PCadastroUsuario'
+import PAtualizarUsuario from './pages/PAtualizar/PAtualizarUsuario/PAtualizarUsuario'
 
 /**
  * Rotas da aplicação.
@@ -56,6 +59,9 @@ function App() {
         <Route path='/atualizar/paciente/:id_paciente' element={<ProtectedRoute roles={['ADMIN']} element={<PAtualizarPaciente />} />} />
         <Route path='/atualizar/medico/:id_medico' element={<ProtectedRoute roles={['ADMIN']} element={<PAtualizarMedico />} />} />
         <Route path='/atualizar/consulta/:id_consulta' element={<ProtectedRoute roles={['ADMIN']} element={<PAtualizarConsulta />} />} />
+        <Route path='/lista/usuario' element={<ProtectedRoute roles={['ADMIN']} element={<PListagemUsuario />} />} />
+        <Route path='/cadastro/usuario' element={<ProtectedRoute roles={['ADMIN']} element={<PCadastroUsuario />} />} />
+        <Route path='/atualizar/usuario/:id_usuario' element={<ProtectedRoute roles={['ADMIN']} element={<PAtualizarUsuario />} />} />
 
         {/* Qualquer outro endereço */}
         <Route path='*' element={<PNaoEncontrado />} />
