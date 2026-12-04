@@ -159,7 +159,8 @@ function ListagemPacientes(): JSX.Element {
                                             </div>
                                         </td>
                                         <td>
-                                            <span className="info-tag">{Utilitario.formatarCpf(paciente.cpf)}</span>
+                                            {/* Na lista o CPF aparece mascarado (LGPD); o completo fica nos detalhes */}
+                                            <span className="info-tag" title="CPF completo nos detalhes do paciente">{Utilitario.mascararCpf(paciente.cpf)}</span>
                                         </td>
                                         <td>{paciente.telefone ? Utilitario.formatarTelefone(paciente.telefone) : "Não informado"}</td>
                                         <td>

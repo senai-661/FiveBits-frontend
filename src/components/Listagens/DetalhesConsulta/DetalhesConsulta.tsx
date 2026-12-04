@@ -161,7 +161,7 @@ function DetalhesConsulta({ id_consulta }: DetalhesConsultaProps): JSX.Element {
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>CPF</span>
-                                        <span className={styles.fieldValue}>{consulta.paciente.cpf}</span>
+                                        <span className={styles.fieldValue}>{Utilitario.formatarCpf(consulta.paciente.cpf)}</span>
                                     </div>
                                     <div className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>Telefone</span>

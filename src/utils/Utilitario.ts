@@ -125,6 +125,16 @@ class Utilitario {
         return nums.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
     }
 
+    /**
+     * CPF parcialmente escondido para listagens (LGPD): ***.456.789-**.
+     * O CPF completo aparece só na tela de detalhes.
+     */
+    mascararCpf(cpf: string): string {
+        const nums = cpf.replace(/\D/g, '');
+        if (nums.length !== 11) return '***.***.***-**';
+        return `***.${nums.slice(3, 6)}.${nums.slice(6, 9)}-**`;
+    }
+
     formatarCrm(crm: string): string {
         const valor = crm.replace(/[^\dA-Za-z]/g, "").toUpperCase();
         const numeros = valor.replace(/\D/g, "").slice(0, 6);
