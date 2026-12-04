@@ -133,6 +133,8 @@
   color: var(--white);
   font-size: 0.98rem;
   font-weight: 700;
+  /* e-mails e textos longos (triagem) quebram em vez de vazar do card no celular */
+  overflow-wrap: anywhere;
 }
 
 .statusActive {
@@ -255,6 +257,14 @@
   color: var(--text);
 }
 
+/* Campo bloqueado (ex.: médico e data de uma consulta confirmada) */
+.fieldInput:disabled {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -270,6 +280,14 @@
 @media (max-width: 600px) {
   .detailsWrapper {
     padding-inline: 1rem;
+  }
+
+  .headerTitle {
+    overflow-wrap: anywhere;
+  }
+
+  .infoSection {
+    padding: 1rem;
   }
 
   .buttonGroup {

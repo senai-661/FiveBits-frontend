@@ -1,12 +1,16 @@
-import { type JSX } from "react";
-import { useState, useEffect } from "react";
-import type { ConsultaDTO } from "../../../dto/ConsultaDTO";
+import { type JSX, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Tag } from "primereact/tag";
+import type { ConsultaDTO, StatusConsulta } from "../../../dto/ConsultaDTO";
 import ConsultaRequest from "../../../fetch/ConsultaRequest";
-import { useNavigate, useLocation } from "react-router-dom";
+import { mensagemDoErro } from "../../../fetch/apiFetch";
 import Navegacao from "../../../components/Navegacao/Navegacao";
 import Rodape from "../../../components/Rodape/Rodape";
 import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
+import Utilitario from "../../../utils/Utilitario";
+import { usuarioLogado } from "../../../utils/sessao";
+import { useListaApi } from "../../../utils/useListaApi";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -16,82 +20,83 @@ interface AlertaState {
     type?: 'banner' | 'toast';
 }
 
+const STATUS_FILTRO: Array<StatusConsulta | ''> = ['', 'Pendente', 'Confirmado', 'Concluido', 'Cancelado'];
+
+/** Fora do componente para ser estável (o hook busca de novo se ela mudar). */
+const buscarLista = () => ConsultaRequest.obterListaDeConsultas();
+
 function ListagemConsultas(): JSX.Element {
-    const [consultas, setConsultas] = useState<ConsultaDTO[]>([]);
-    const [erro, setErro] = useState<boolean>(false);
     const navigate = useNavigate();
     const location = useLocation();
+    const usuario = usuarioLogado();
+    const perfil = usuario?.role;
+
+    const { itens: consultas, carregando, erro, recarregar: buscarConsultas } = useListaApi(buscarLista);
+    const [busca, setBusca] = useState('');
+    const [filtroStatus, setFiltroStatus] = useState<StatusConsulta | ''>('');
 
     const initialAlerta = (location.state as { alerta?: AlertaState })?.alerta || null;
     const [alerta, setAlerta] = useState<AlertaState | null>(initialAlerta);
-    const [consultaParaExcluir, setConsultaParaExcluir] = useState<number | null>(null);
+    const [consultaParaCancelar, setConsultaParaCancelar] = useState<number | null>(null);
 
-    const buscarConsultas = async () => {
-        setErro(false);
+    const cancelarConsulta = async () => {
+        if (consultaParaCancelar === null) return;
+        const id = consultaParaCancelar;
+        setConsultaParaCancelar(null);
+
         try {
-            const listaDeConsultas = await ConsultaRequest.obterListaDeConsultas();
-            if (listaDeConsultas) {
-                setConsultas(listaDeConsultas);
-            } else {
-                setConsultas([]);
-            }
-        } catch (error) {
-            console.error(`Erro ao buscar consultas. ${error}`);
-            setErro(true);
-        }
-    }
-
-    const solicitarExclusao = (idConsulta: number) => {
-        setConsultaParaExcluir(idConsulta);
-    };
-
-    const deletarConsulta = async () => {
-        if (consultaParaExcluir === null) return;
-
-        const resposta = await ConsultaRequest.deletarConsulta(consultaParaExcluir);
-        setConsultaParaExcluir(null);
-        if (resposta) {
+            await ConsultaRequest.deletarConsulta(id);
             setAlerta({
                 variant: 'success',
                 title: 'Consulta Cancelada',
-                message: 'A consulta foi cancelada com sucesso.',
+                message: 'A consulta foi cancelada e continua no histórico.',
                 type: 'toast',
             });
             buscarConsultas();
-        } else {
+        } catch (error) {
             setAlerta({
                 variant: 'danger',
-                title: 'Erro de Cancelamento',
-                message: 'Não foi possível cancelar a consulta.',
+                title: 'Não foi possível cancelar',
+                message: mensagemDoErro(error),
                 type: 'toast',
             });
         }
     };
 
-    useEffect(() => {
-        buscarConsultas();
-    }, []);
+    // Busca por paciente, médico ou especialidade + filtro de status
+    const consultasFiltradas = useMemo(() => consultas.filter(consulta =>
+        (!filtroStatus || consulta.status === filtroStatus) &&
+        Utilitario.corresponde(
+            busca,
+            consulta.paciente.nomePaciente,
+            consulta.medico.nomeMedico,
+            consulta.medico.especialidade
+        )
+    ), [consultas, busca, filtroStatus]);
 
-    const formatarDataHora = (dataIso: string) => {
-        const dataObj = new Date(dataIso);
-        return {
-            data: dataObj.toLocaleDateString('pt-BR'),
-            hora: dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-        };
-    };
+    // O que cada perfil pode fazer em cada consulta
+    const podeEditar = (c: ConsultaDTO) => perfil === 'ADMIN' && Utilitario.consultaEditavel(c.status);
+    const podeCancelar = (c: ConsultaDTO) =>
+        (perfil === 'ADMIN' && Utilitario.consultaEditavel(c.status)) ||
+        (perfil === 'PACIENTE' && c.status === 'Pendente');
+    const podeAgendar = perfil === 'ADMIN' || perfil === 'PACIENTE';
+
+    const titulo = perfil === 'MEDICO' ? 'Minha Agenda' : perfil === 'PACIENTE' ? 'Minhas Consultas' : 'Agenda de Consultas';
+    const mostraPaciente = perfil !== 'PACIENTE';
+    const mostraMedico = perfil !== 'MEDICO';
+    const totalColunas = 4 + (mostraPaciente ? 1 : 0) + (mostraMedico ? 1 : 0);
 
     return (
         <div className="medflow-list-wrapper">
-
-            {/* 1. CABEÇALHO (Agora visível) */}
             <Navegacao />
 
-            {consultaParaExcluir !== null && (
+            {consultaParaCancelar !== null && (
                 <ConfirmacaoCard
                     titulo="Cancelar consulta?"
-                    mensagem="Esta consulta será cancelada e removida da agenda."
-                    onCancelar={() => setConsultaParaExcluir(null)}
-                    onConfirmar={deletarConsulta}
+                    mensagem="A consulta será marcada como cancelada e o horário ficará livre. Ela continua no histórico."
+                    rotuloConfirmar="Cancelar consulta"
+                    onCancelar={() => setConsultaParaCancelar(null)}
+                    onConfirmar={cancelarConsulta}
                 />
             )}
 
@@ -105,66 +110,132 @@ function ListagemConsultas(): JSX.Element {
                 />
             )}
 
-            {/* 2. CONTEÚDO PRINCIPAL */}
             <main className="main-content">
                 <div className="page-header">
-                    <h1>Agenda de Consultas</h1>
-                    <a href="/cadastro/consulta" className="btn-novo">
-                        + Nova Consulta
-                    </a>
+                    <h1>{titulo}</h1>
+                    {podeAgendar && (
+                        <Link to="/cadastro/consulta" className="btn-novo">
+                            + Nova Consulta
+                        </Link>
+                    )}
                 </div>
+
+                <div className="toolbar-busca" role="search">
+                    <div className="campo-busca">
+                        <label htmlFor="busca-consulta">Buscar</label>
+                        <input
+                            id="busca-consulta"
+                            type="search"
+                            placeholder={mostraPaciente ? "Paciente, médico ou especialidade" : "Médico ou especialidade"}
+                            value={busca}
+                            onChange={(e) => setBusca(e.target.value)}
+                        />
+                    </div>
+                    <div className="campo-busca estreito">
+                        <label htmlFor="filtro-status">Status</label>
+                        <select
+                            id="filtro-status"
+                            value={filtroStatus}
+                            onChange={(e) => setFiltroStatus(e.target.value as StatusConsulta | '')}
+                        >
+                            {STATUS_FILTRO.map(status => (
+                                <option key={status} value={status}>
+                                    {status ? Utilitario.textoDoStatus(status) : 'Todos'}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {!carregando && !erro && (
+                    <p className="contador-resultados" aria-live="polite">
+                        {consultasFiltradas.length} de {consultas.length} consulta(s)
+                    </p>
+                )}
 
                 <div className="table-container">
                     <table className="medflow-table">
                         <thead>
                             <tr>
-                                <th>DATA / HORA</th>
-                                <th>PACIENTE</th>
-                                <th>MÉDICO</th>
-                                <th>TRIAGEM</th>
-                                <th>AÇÕES</th>
+                                <th>Data / Hora</th>
+                                {mostraPaciente && <th>Paciente</th>}
+                                {mostraMedico && <th>Médico</th>}
+                                <th>Status</th>
+                                <th>Triagem</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {erro ? (
+                            {carregando ? (
                                 <tr>
-                                    <td colSpan={5}>
+                                    <td colSpan={totalColunas} className="loading-state" role="status">
+                                        Carregando consultas...
+                                    </td>
+                                </tr>
+                            ) : erro ? (
+                                <tr>
+                                    <td colSpan={totalColunas}>
                                         <div className="error-state">
                                             <div className="error-icon">⚠️</div>
-                                            <div className="error-title">Serviço Indisponível</div>
-                                            <div className="error-message">
-                                                Não foi possível conectar ao servidor. Verifique sua conexão ou tente novamente mais tarde.
-                                            </div>
+                                            <div className="error-title">Não foi possível carregar as consultas</div>
+                                            <div className="error-message">{erro}</div>
                                             <button className="btn-retry" onClick={buscarConsultas}>Tentar Novamente</button>
                                         </div>
                                     </td>
                                 </tr>
-                            ) : consultas && consultas.length > 0 ? (
-                                consultas.map((consulta) => {
-                                    const { data, hora } = formatarDataHora(consulta.dataHora.toString());
+                            ) : consultasFiltradas.length > 0 ? (
+                                consultasFiltradas.map((consulta) => {
+                                    const { data, hora } = Utilitario.formatarDataHora(consulta.dataHora);
                                     return (
                                         <tr key={consulta.idConsulta}>
                                             <td>
                                                 <div className="text-bold">{data}</div>
-                                                <div style={{ fontSize: '0.8rem', color: '#888' }}>às {hora}</div>
+                                                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>às {hora}</div>
                                             </td>
-                                            <td>{consulta.paciente.nomePaciente}</td>
-                                            <td>{consulta.medico.nomeMedico}</td>
+                                            {mostraPaciente && <td>{consulta.paciente.nomePaciente}</td>}
+                                            {mostraMedico && (
+                                                <td>
+                                                    <div>{consulta.medico.nomeMedico}</div>
+                                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{consulta.medico.especialidade}</div>
+                                                </td>
+                                            )}
                                             <td>
-                                                <div style={{
-                                                    fontSize: '0.85rem',
-                                                    color: '#666',
-                                                    maxWidth: '180px',
-                                                    whiteSpace: 'nowrap',
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis'
-                                                }}>{consulta.triagemSintomas}</div>
+                                                <Tag
+                                                    className="status-tag"
+                                                    value={Utilitario.textoDoStatus(consulta.status)}
+                                                    severity={Utilitario.corDoStatus(consulta.status)}
+                                                />
+                                            </td>
+                                            <td>
+                                                <div
+                                                    title={consulta.triagemSintomas}
+                                                    style={{
+                                                        fontSize: '0.85rem',
+                                                        color: 'var(--text-muted)',
+                                                        maxWidth: '180px',
+                                                        whiteSpace: 'nowrap',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis'
+                                                    }}
+                                                >
+                                                    {consulta.triagemSintomas}
+                                                </div>
                                             </td>
                                             <td>
                                                 <div className="btn-group">
-                                                    <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/consulta/${consulta.idConsulta}`)}>Detalhes</button>
-                                                    <button className="btn-minimal secondary" onClick={() => consulta.idConsulta !== undefined && navigate(`/atualizar/consulta/${consulta.idConsulta}`)}>Atualizar</button>
-                                                    <button className="btn-minimal danger" onClick={() => consulta.idConsulta !== undefined && solicitarExclusao(consulta.idConsulta)}>Cancelar</button>
+                                                    <button className="btn-minimal primary" onClick={() => navigate(`/detalhes/consulta/${consulta.idConsulta}`)}>
+                                                        Detalhes
+                                                    </button>
+                                                    {podeEditar(consulta) && (
+                                                        <button className="btn-minimal secondary" onClick={() => navigate(`/atualizar/consulta/${consulta.idConsulta}`)}>
+                                                            Atualizar
+                                                        </button>
+                                                    )}
+                                                    {podeCancelar(consulta) && consulta.idConsulta !== undefined && (
+                                                        <button className="btn-minimal danger" onClick={() => setConsultaParaCancelar(consulta.idConsulta!)}>
+                                                            Cancelar
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -172,8 +243,8 @@ function ListagemConsultas(): JSX.Element {
                                 })
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="empty-state">
-                                        Nenhuma consulta agendada.
+                                    <td colSpan={totalColunas} className="empty-state">
+                                        {consultas.length === 0 ? 'Nenhuma consulta agendada.' : 'Nenhuma consulta encontrada para a busca.'}
                                     </td>
                                 </tr>
                             )}
@@ -182,7 +253,6 @@ function ListagemConsultas(): JSX.Element {
                 </div>
             </main>
 
-            {/* 3. RODAPÉ */}
             <Rodape />
         </div>
     );

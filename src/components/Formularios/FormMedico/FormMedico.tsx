@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import MedicoRequest from "../../../fetch/MedicoRequest";
 import type { MedicoDTO } from "../../../dto/MedicoDTO";
 import Utilitario from "../../../utils/Utilitario";
+import { mensagemDoErro } from "../../../fetch/apiFetch";
 import { AlertCard, type AlertVariant } from "../../AlertCard";
 import styles from "../../../styles/DetalhesPadrao.module.css";
 
@@ -34,6 +35,12 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
     const modoEdicao = idMedico !== undefined;
     const [carregando, setCarregando] = useState(modoEdicao);
     const [alerta, setAlerta] = useState<AlertaState | null>(null);
+    const [salvando, setSalvando] = useState(false);
+
+    // Leva a tela até o aviso (ele fica no topo do formulário)
+    useEffect(() => {
+        if (alerta) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, [alerta]);
 
     useEffect(() => {
         if (idMedico === undefined) return;
@@ -81,14 +88,35 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
         }));
     };
 
+    /** Validação no front (as mesmas regras existem no back-end e no banco). */
+    const validar = (): string | null => {
+        return Utilitario.validarNome(formData.nome)
+            ?? Utilitario.validarCrm(formData.crm)
+            ?? Utilitario.validarEspecialidade(formData.especialidade)
+            ?? Utilitario.validarValorConsulta(formData.valorConsulta);
+    };
+
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>
     ) => {
         e.preventDefault();
         setAlerta(null);
 
+        const erro = validar();
+        if (erro) {
+            setAlerta({ variant: 'warning', title: 'Confira os dados', message: erro });
+            return;
+        }
+
+        setSalvando(true);
         try {
-            const dadosMedico = { ...formData, crm: formData.crm.replace(/[^\dA-Za-z]/g, '') };
+            // O CRM vai no formato 123456/SP, igual ao que fica gravado no banco
+            const dadosMedico = {
+                ...formData,
+                nome: formData.nome.trim(),
+                crm: Utilitario.formatarCrm(formData.crm),
+                especialidade: formData.especialidade.trim(),
+            };
             const resposta = modoEdicao
                 ? await MedicoRequest.atualizarMedico(dadosMedico)
                 : await MedicoRequest.enviarFormularioMedico(dadosMedico);
@@ -112,13 +140,13 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                 });
             }
         } catch (error) {
-            const mensagem = error instanceof Error ? error.message : "Erro desconhecido";
-            const acao = modoEdicao ? "atualizar" : "cadastrar";
             setAlerta({
                 variant: 'danger',
-                title: 'Erro no Servidor',
-                message: `Não foi possível ${acao} o médico: ${mensagem}`,
+                title: modoEdicao ? 'Não foi possível atualizar' : 'Não foi possível cadastrar',
+                message: mensagemDoErro(error),
             });
+        } finally {
+            setSalvando(false);
         }
     };
 
@@ -181,6 +209,7 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                                 name="nome"
                                                 required
                                                 minLength={3}
+                                                maxLength={100}
                                                 value={formData.nome}
                                                 onChange={handleChange}
                                                 placeholder="Digite o nome"
@@ -199,7 +228,8 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                                 maxLength={9}
                                                 value={formData.crm}
                                                 onChange={handleChange}
-                                                placeholder="Digite o CRM"
+                                                placeholder="123456/SP"
+                                                title="Número do CRM (4 a 6 dígitos) seguido da UF, ex.: 123456/SP"
                                                 className={styles.fieldInput}
                                             />
                                         </div>
@@ -212,6 +242,8 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                                 type="text"
                                                 name="especialidade"
                                                 required
+                                                minLength={3}
+                                                maxLength={100}
                                                 value={formData.especialidade}
                                                 onChange={handleChange}
                                                 placeholder="Ex: Cardiologia"
@@ -226,7 +258,8 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                             <input
                                                 type="number"
                                                 name="valorConsulta"
-                                                min="0"
+                                                min="0.01"
+                                                max="9999.99"
                                                 step="0.01"
                                                 required
                                                 value={formData.valorConsulta}
@@ -248,8 +281,9 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                         <button
                             type="submit"
                             className={styles.buttonPrimary}
+                            disabled={salvando}
                         >
-                            {modoEdicao ? "Atualizar Médico" : "Cadastrar Médico"}
+                            {salvando ? "Salvando..." : modoEdicao ? "Atualizar Médico" : "Cadastrar Médico"}
                         </button>
 
                         <button
