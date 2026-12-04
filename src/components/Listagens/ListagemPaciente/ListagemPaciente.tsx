@@ -8,6 +8,8 @@ import { AlertCard, type AlertVariant } from "../../AlertCard";
 import ConfirmacaoCard from "../../../components/ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -53,6 +55,9 @@ function ListagemPacientes(): JSX.Element {
         Utilitario.corresponde(busca, paciente.nome) ||
         (busca.replace(/\D/g, '') !== '' && paciente.cpf.includes(busca.replace(/\D/g, '')))
     ), [pacientes, busca]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(pacientesFiltrados, busca);
 
     return (
         <div className="medflow-list-wrapper">
@@ -132,7 +137,7 @@ function ListagemPacientes(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : pacientesFiltrados.length > 0 ? (
-                                pacientesFiltrados.map((paciente) => (
+                                paginacao.itensDaPagina.map((paciente) => (
                                     <tr key={paciente.idPaciente}>
                                         <td className="cel-titulo">
                                             <div className="item-box">
@@ -171,6 +176,8 @@ function ListagemPacientes(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />

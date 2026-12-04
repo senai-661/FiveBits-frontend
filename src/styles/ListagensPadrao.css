@@ -74,6 +74,8 @@
 /* No celular a tabela rola na horizontal dentro do card (a página não rola de lado) */
 .table-container {
   max-width: 100%;
+  /* ao trocar de página a tela rola até aqui; a margem desconta o cabeçalho fixo */
+  scroll-margin-top: 5.5rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   border: 1px solid var(--border);

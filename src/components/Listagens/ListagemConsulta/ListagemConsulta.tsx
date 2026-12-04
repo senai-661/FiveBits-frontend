@@ -11,6 +11,8 @@ import ConfirmacaoCard from "../../ConfirmacaoCard/ConfirmacaoCard";
 import Utilitario from "../../../utils/Utilitario";
 import { usuarioLogado } from "../../../utils/sessao";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -73,6 +75,9 @@ function ListagemConsultas(): JSX.Element {
             consulta.medico.especialidade
         )
     ), [consultas, busca, filtroStatus]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(consultasFiltradas, `${busca}|${filtroStatus}`);
 
     // O que cada perfil pode fazer em cada consulta
     const podeEditar = (c: ConsultaDTO) => perfil === 'ADMIN' && Utilitario.consultaEditavel(c.status);
@@ -184,7 +189,7 @@ function ListagemConsultas(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : consultasFiltradas.length > 0 ? (
-                                consultasFiltradas.map((consulta) => {
+                                paginacao.itensDaPagina.map((consulta) => {
                                     const { data, hora } = Utilitario.formatarDataHora(consulta.dataHora);
                                     return (
                                         <tr key={consulta.idConsulta}>
@@ -243,6 +248,8 @@ function ListagemConsultas(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />

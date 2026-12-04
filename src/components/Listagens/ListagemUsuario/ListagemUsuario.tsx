@@ -12,6 +12,8 @@ import RedefinirSenhaCard from "../../RedefinirSenhaCard/RedefinirSenhaCard";
 import Utilitario from "../../../utils/Utilitario";
 import { nomeDoPerfil, usuarioLogado, type Perfil } from "../../../utils/sessao";
 import { useListaApi } from "../../../utils/useListaApi";
+import Paginacao from "../../Paginacao/Paginacao";
+import { usePaginacao } from "../../../utils/usePaginacao";
 import "../../../styles/ListagensPadrao.css";
 
 interface AlertaState {
@@ -82,6 +84,9 @@ function ListagemUsuarios(): JSX.Element {
         && (!filtroPerfil || usuario.role === filtroPerfil)
         && (filtroSituacao === 'todos' || usuario.situacao === (filtroSituacao === 'ativos'))
     ), [usuarios, busca, filtroPerfil, filtroSituacao]);
+
+    // 10 por página; volta para a 1ª quando a busca ou os filtros mudam
+    const paginacao = usePaginacao(usuariosFiltrados, `${busca}|${filtroPerfil}|${filtroSituacao}`);
 
     return (
         <div className="medflow-list-wrapper">
@@ -189,7 +194,7 @@ function ListagemUsuarios(): JSX.Element {
                                     </td>
                                 </tr>
                             ) : usuariosFiltrados.length > 0 ? (
-                                usuariosFiltrados.map((usuario) => {
+                                paginacao.itensDaPagina.map((usuario) => {
                                     const ehVoce = usuario.idUsuario === idUsuarioLogado;
                                     return (
                                         <tr key={usuario.idUsuario}>
@@ -241,6 +246,8 @@ function ListagemUsuarios(): JSX.Element {
                         </tbody>
                     </table>
                 </div>
+
+                <Paginacao paginacao={paginacao} />
             </main>
 
             <Rodape />
