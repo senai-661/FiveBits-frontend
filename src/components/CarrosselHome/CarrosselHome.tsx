@@ -24,6 +24,8 @@ const slidesData = [
 export default function CarrosselHome(): JSX.Element {
     const navigate = useNavigate();
     const ehAdmin = usuarioLogado()?.role === "ADMIN";
+    // Quem ativou "reduzir movimento" no sistema não vê troca automática de slides
+    const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const destino = (rota: string) => (!ehAdmin && ROTAS_SO_ADMIN.includes(rota) ? "/lista/consulta" : rota);
 
     return (
@@ -31,9 +33,9 @@ export default function CarrosselHome(): JSX.Element {
             <Swiper
                 modules={[Navigation, Pagination, Autoplay, EffectFade]}
                 effect="fade"
-                speed={1000}
+                speed={reduzirMovimento ? 0 : 1000}
                 loop
-                autoplay={{ delay: 5000, disableOnInteraction: false }}
+                autoplay={reduzirMovimento ? false : { delay: 5000, disableOnInteraction: false }}
                 navigation
                 pagination={{ clickable: true }}
                 className="swiper-fullscreen"
@@ -44,9 +46,9 @@ export default function CarrosselHome(): JSX.Element {
                             <div className="overlay-dark-medflow" />
                             <div className="slide-content-container">
                                 <div className="glass-card-hero">
-                                    <span className="hero-badge">{slide.badge}</span>
-                                    <h1 className="hero-title">{slide.titulo}</h1>
-                                    <p className="hero-desc">{slide.texto}</p>
+                                    <span className="carrossel-badge">{slide.badge}</span>
+                                    <h1 className="carrossel-titulo">{slide.titulo}</h1>
+                                    <p className="carrossel-texto">{slide.texto}</p>
                                     <button className="btn-hero-primary" type="button" onClick={() => navigate(destino(slide.route))}>{slide.btn}</button>
                                 </div>
                             </div>

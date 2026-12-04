@@ -219,3 +219,16 @@
   }
 }
 
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .service-card:hover,
+  .service-btn:hover,
+  .portfolio-card:hover,
+  .portfolio-card:hover img {
+    transform: none;
+  }
+
+  .service-btn:active {
+    transform: scale(0.97);
+  }
+}

@@ -131,3 +131,14 @@
         flex: 1;
     }
 }
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .confirmacao-btn:hover {
+    transform: none;
+  }
+
+  .confirmacao-btn:active {
+    transform: scale(0.97);
+  }
+}

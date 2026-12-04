@@ -33,7 +33,7 @@
   color: var(--lime-cream);
 }
 
-.divider {
+.rodape-divider {
   color: var(--fern);
   font-weight: 700;
 }
@@ -46,7 +46,7 @@
   font-size: 0.84rem;
 }
 
-.label {
+.rodape-label {
   color: var(--fern);
   font-size: 0.72rem;
   font-weight: 800;
@@ -88,7 +88,7 @@
     flex-wrap: wrap;
     justify-content: center;
   }
-  .divider {
+  .rodape-divider {
     display: none;
   }
 }

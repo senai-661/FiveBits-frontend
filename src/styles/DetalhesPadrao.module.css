@@ -331,3 +331,16 @@
     flex-basis: auto;
   }
 }
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .buttonPrimary:hover,
+  .buttonSecondary:hover {
+    transform: none;
+  }
+
+  .buttonPrimary:active,
+  .buttonSecondary:active {
+    transform: scale(0.98);
+  }
+}

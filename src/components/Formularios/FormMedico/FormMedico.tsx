@@ -201,12 +201,13 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                     <div className={styles.sectionText}>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>
+                                            <label className={styles.fieldLabel} htmlFor="nome">
                                                 Nome Completo
-                                            </span>
+                                            </label>
                                             <input
                                                 type="text"
                                                 name="nome"
+                                                id="nome"
                                                 required
                                                 minLength={3}
                                                 maxLength={100}
@@ -218,12 +219,13 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>
+                                            <label className={styles.fieldLabel} htmlFor="crm">
                                                 CRM
-                                            </span>
+                                            </label>
                                             <input
                                                 type="text"
                                                 name="crm"
+                                                id="crm"
                                                 autoCapitalize="characters"
                                                 required
                                                 maxLength={9}
@@ -236,12 +238,13 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>
+                                            <label className={styles.fieldLabel} htmlFor="especialidade">
                                                 Especialidade
-                                            </span>
+                                            </label>
                                             <input
                                                 type="text"
                                                 name="especialidade"
+                                                id="especialidade"
                                                 required
                                                 minLength={3}
                                                 maxLength={100}
@@ -253,12 +256,13 @@ function FormMedico({ idMedico }: FormMedicoProps): JSX.Element {
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>
+                                            <label className={styles.fieldLabel} htmlFor="valorConsulta">
                                                 Valor da Consulta
-                                            </span>
+                                            </label>
                                             <input
                                                 type="number"
                                                 name="valorConsulta"
+                                                id="valorConsulta"
                                                 inputMode="decimal"
                                                 min="0.01"
                                                 max="9999.99"

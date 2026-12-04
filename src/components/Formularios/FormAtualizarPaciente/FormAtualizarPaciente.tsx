@@ -206,7 +206,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
 
                                     <div className={styles.sectionText}>
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Nome Completo</span>
+                                            <label className={styles.fieldLabel} htmlFor="nome">Nome Completo</label>
                                             <input
                                                 type="text"
                                                 name="nome"
@@ -222,7 +222,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>CPF</span>
+                                            <label className={styles.fieldLabel} htmlFor="cpf">CPF</label>
                                             <input
                                                 type="text"
                                                 name="cpf"
@@ -238,7 +238,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Data de Nascimento</span>
+                                            <label className={styles.fieldLabel} htmlFor="dataNascimento">Data de Nascimento</label>
                                             <input
                                                 type="date"
                                                 name="dataNascimento"
@@ -251,7 +251,7 @@ function FormAtualizarPaciente({ idPaciente }: FormAtualizarPacienteProps): JSX.
                                         </div>
 
                                         <div className={styles.fieldGroup}>
-                                            <span className={styles.fieldLabel}>Telefone</span>
+                                            <label className={styles.fieldLabel} htmlFor="telefone">Telefone</label>
                                             <input
                                                 type="tel"
                                                 name="telefone"

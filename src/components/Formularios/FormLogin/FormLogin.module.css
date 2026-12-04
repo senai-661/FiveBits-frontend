@@ -77,3 +77,9 @@
     .loginCard { padding: 1.5rem; }
     .passwordLabel { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+    .loginButton:hover { transform: none; }
+    .loginButton:active { transform: scale(0.98); }
+}

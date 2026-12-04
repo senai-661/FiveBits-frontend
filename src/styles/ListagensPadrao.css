@@ -513,3 +513,18 @@
     max-width: 22vw;
   }
 }
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .btn-novo:hover,
+  .btn-minimal:hover,
+  .btn-retry:hover {
+    transform: none;
+  }
+
+  .btn-novo:active,
+  .btn-minimal:active,
+  .btn-retry:active {
+    transform: scale(0.97);
+  }
+}

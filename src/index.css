@@ -139,6 +139,17 @@ h6 {
   background: var(--surface);
 }
 
+/* Enquanto o código de uma página é baixado (React.lazy no App.tsx) */
+.carregando-pagina {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
 .page-main {
   flex: 1;
 }
@@ -269,6 +280,46 @@ textarea:focus-visible {
 @media (max-width: 479px) {
   :root {
     --container: min(100% - 1.5rem, 1120px);
+  }
+}
+
+/* ==========================================================================
+   Telas de toque (hover: none = celular/tablet, sem mouse).
+   No toque o :hover "gruda" no elemento depois que o dedo sai, então o
+   "pulinho" (translateY/scale) dos botões e cards ficava preso.
+   Aqui o movimento do hover é desligado e o toque ganha um retorno no
+   :active (botão "afunda" enquanto o dedo está em cima).
+   Cada componente repete esta regra no próprio CSS: o index.css carrega
+   ANTES deles e, com a mesma especificidade, quem vem depois ganha.
+   ========================================================================== */
+@media (hover: none) {
+  .button:hover,
+  .alert-card-btn-action:hover {
+    transform: none;
+  }
+
+  .button:active,
+  .alert-card-btn-action:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   "Reduzir movimento" (configuração de acessibilidade do celular/sistema):
+   quem tem enjoo ou distração com animações vê tudo sem movimento.
+   O autoplay do carrossel também para (ver CarrosselHome.tsx).
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

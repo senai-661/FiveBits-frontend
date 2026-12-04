@@ -252,3 +252,16 @@
     margin-right: 0;
   }
 }
+
+/* toque: sem "pulinho" preso no hover, com retorno ao pressionar (ver index.css) */
+@media (hover: none) {
+  .btn-login-modern:hover,
+  .btn-logout-modern:hover {
+    transform: none;
+  }
+
+  .btn-login-modern:active,
+  .btn-logout-modern:active {
+    transform: scale(0.97);
+  }
+}
